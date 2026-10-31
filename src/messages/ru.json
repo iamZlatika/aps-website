@@ -404,6 +404,7 @@
     "documentsTitle": "Документы",
     "documentsEmpty": "Документов пока нет",
     "docTypeIntakeReceipt": "Акт приёма",
+    "docTypePaymentInvoice": "Счет к оплате",
     "docTypeClosingReceipt": "Акт выполненных работ",
     "docTypeOther": "Документ",
     "paymentsTitle": "Платежи",

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { LocationDtoSchema } from "@/entities/location/dto";
 import { StatusDtoSchema } from "@/entities/order-status/dto";
 import { TrackPaymentDtoSchema } from "@/features/track/api/dto";
-import { DOCUMENTS_TYPES } from "@/shared/types";
 
 export const OrderListItemDtoSchema = z.object({
   id: z.number(),
@@ -36,7 +35,7 @@ export type PaginatedOrdersDto = z.infer<typeof PaginatedOrdersDtoSchema>;
 
 export const OrderDocumentDtoSchema = z.object({
   id: z.number(),
-  type: z.enum(DOCUMENTS_TYPES),
+  type: z.string(),
   name: z.string(),
   created_at: z.iso.datetime(),
   download_url: z.string(),

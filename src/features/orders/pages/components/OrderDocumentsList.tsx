@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useDownloadOrderDocument } from "@/features/orders/hooks/useDownloadOrderDocument";
 import { OrderSectionCard } from "@/features/orders/pages/components/OrderSectionCard";
 import { type OrderDocument } from "@/features/orders/types";
+import { type DocumentType } from "@/shared/types";
 
 interface OrderDocumentsListProps {
   orderId: number;
@@ -12,8 +13,9 @@ interface OrderDocumentsListProps {
 
 const DOCUMENT_TYPE_LABEL_KEYS: Record<string, string> = {
   intake_receipt: "cabinet.docTypeIntakeReceipt",
+  payment_invoice: "cabinet.docTypePaymentInvoice",
   closing_receipt: "cabinet.docTypeClosingReceipt",
-};
+} satisfies Record<DocumentType, string>;
 
 export const OrderDocumentsList = ({
   orderId,

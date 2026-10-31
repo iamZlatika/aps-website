@@ -1,7 +1,6 @@
 import { type Location } from "@/entities/location/types";
 import { type OrderStatus } from "@/entities/order-status/types";
 import type { TrackPayment } from "@/features/track/types";
-import { type DocumentType } from "@/shared/types";
 
 export type OrderListItem = {
   id: number;
@@ -22,7 +21,7 @@ export type OrderListItem = {
 
 export type OrderDocument = {
   id: number;
-  type: DocumentType;
+  type: string;
   name: string;
   createdAt: string;
   downloadUrl: string;
