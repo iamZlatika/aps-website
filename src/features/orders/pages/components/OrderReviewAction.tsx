@@ -1,3 +1,4 @@
+import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -25,7 +26,11 @@ export const OrderReviewAction = ({ order }: OrderReviewActionProps) => {
 
   if (order.hasReview) {
     return (
-      <p className="m-0 text-center text-[13.5px] text-ws-ink-mute min-[901px]:order-last">
+      <p className="m-0 flex w-full items-center justify-center gap-2.5 rounded-full border border-ws-green/50 bg-ws-green/15 px-5 py-3.5 text-base font-semibold text-ws-ink min-[901px]:order-last">
+        <CircleCheck
+          className="size-[22px] shrink-0 text-ws-green"
+          aria-hidden="true"
+        />
         {t("reviewLeft")}
       </p>
     );
