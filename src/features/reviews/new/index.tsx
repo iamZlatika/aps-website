@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -27,6 +28,7 @@ import {
 } from "@/features/reviews/new/ReviewThanks";
 import { type ReviewOrder } from "@/features/reviews/new/types";
 import { useIsHydrated } from "@/shared/hooks/useIsHydrated";
+import { cn } from "@/shared/lib/utils";
 import { WebsiteLoader } from "@/widgets/site-shell/Loader";
 
 type Chosen = {
@@ -106,7 +108,12 @@ const ReviewsNewPage = ({
   );
 
   const backTo = (next: ViewMode, label: string) => (
-    <button type="button" className={linkClass} onClick={() => reset(next)}>
+    <button
+      type="button"
+      className={cn(linkClass, "inline-flex items-center gap-1.5 self-start")}
+      onClick={() => reset(next)}
+    >
+      <ChevronLeft className="size-[15px] shrink-0" aria-hidden="true" />
       {label}
     </button>
   );
