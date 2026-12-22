@@ -21,20 +21,23 @@ import { ReviewFormFields } from "@/features/reviews/new/ReviewFormFields";
 import { type ThanksKind } from "@/features/reviews/new/ReviewThanks";
 import { queryKeys } from "@/shared/api/queryKeys";
 import { isApiError } from "@/shared/lib/errors/services";
-import { notifyError } from "@/shared/lib/errors/services";
 
 interface ReviewFormProps {
   source: ReviewSource;
   summary?: ReactNode;
   footer?: ReactNode;
+  askLocation?: boolean;
+  defaultValues?: Partial<ReviewFormInput>;
   onSubmitted: (kind: ThanksKind) => void;
-  onPairMismatch?: () => void;
+  onPairMismatch?: (values: ReviewFormValues) => void;
 }
 
 export const ReviewForm = ({
   source,
   summary,
   footer,
+  askLocation = false,
+  defaultValues,
   onSubmitted,
   onPairMismatch,
 }: ReviewFormProps) => {
@@ -42,10 +45,11 @@ export const ReviewForm = ({
   const queryClient = useQueryClient();
   const { locations } = useLocations();
   const hasOrder = source.kind !== "street";
+  const showLocation = !hasOrder || askLocation;
 
   const schema = useMemo(
-    () => createReviewSchema({ requiresLocation: !hasOrder }),
-    [hasOrder],
+    () => createReviewSchema({ requiresLocation: showLocation }),
+    [showLocation],
   );
 
   const {
@@ -61,13 +65,16 @@ export const ReviewForm = ({
       text: "",
       showsDevice: false,
       locationId: null,
+      ...defaultValues,
     },
   });
 
   const textLength = (useWatch({ control, name: "text" }) ?? "").length;
-  const mutation = useSubmitReview(source);
+  const mutation = useSubmitReview(source, {
+    sendLocation: hasOrder && askLocation,
+  });
 
-  const onError = (error: Error) => {
+  const onError = (error: Error, values: ReviewFormValues) => {
     const key: ReviewErrorKey | null = getReviewErrorKey(error);
 
     if (key === "alreadyExists") {
@@ -77,7 +84,7 @@ export const ReviewForm = ({
     }
     if (key === "pairNotMatched") {
       toast.error(t("errors.pairNotMatched"));
-      onPairMismatch?.();
+      onPairMismatch?.(values);
       return;
     }
     if (key) {
@@ -90,7 +97,7 @@ export const ReviewForm = ({
         return;
       }
     }
-    notifyError(error, t("errors.tryAgain"));
+    toast.error(t("errors.tryAgain"));
   };
 
   const onSubmit = (values: ReviewFormValues) => {
@@ -104,7 +111,7 @@ export const ReviewForm = ({
         }
         onSubmitted(source.kind === "street" ? "pending" : "published");
       },
-      onError,
+      onError: (error, variables) => onError(error, variables),
     });
   };
 
@@ -121,6 +128,7 @@ export const ReviewForm = ({
         errors={errors}
         textLength={textLength}
         hasOrder={hasOrder}
+        showLocation={showLocation}
         locations={locations}
       />
       <button

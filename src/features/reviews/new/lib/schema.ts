@@ -67,6 +67,8 @@ export type ReviewSource =
   | { kind: "cabinet"; orderId: number }
   | { kind: "street" };
 
+type LocationFallback = { location_id?: number };
+
 type BasePayload = {
   author_name: string;
   rating: number;
@@ -74,18 +76,25 @@ type BasePayload = {
 };
 
 export type ReviewPayload =
-  | (BasePayload & { shows_device: boolean })
-  | (BasePayload & {
-      shows_device: boolean;
-      order_number: string;
-      phone: string;
-    })
-  | (BasePayload & { shows_device: boolean; order_id: number })
+  | (BasePayload & LocationFallback & { shows_device: boolean })
+  | (BasePayload &
+      LocationFallback & {
+        shows_device: boolean;
+        order_number: string;
+        phone: string;
+      })
+  | (BasePayload &
+      LocationFallback & { shows_device: boolean; order_id: number })
   | (BasePayload & { location_id: number });
+
+export type ReviewPayloadOptions = {
+  sendLocation?: boolean;
+};
 
 export function buildReviewPayload(
   source: ReviewSource,
   values: ReviewFormValues,
+  { sendLocation = false }: ReviewPayloadOptions = {},
 ): ReviewPayload {
   const base: BasePayload = {
     author_name: values.authorName.trim(),
@@ -93,12 +102,18 @@ export function buildReviewPayload(
     text: values.text.trim(),
   };
 
+  const fallback: LocationFallback =
+    sendLocation && values.locationId !== null
+      ? { location_id: values.locationId }
+      : {};
+
   switch (source.kind) {
     case "token":
-      return { ...base, shows_device: values.showsDevice };
+      return { ...base, ...fallback, shows_device: values.showsDevice };
     case "lookup":
       return {
         ...base,
+        ...fallback,
         order_number: source.orderNumber,
         phone: source.phone,
         shows_device: values.showsDevice,
@@ -106,6 +121,7 @@ export function buildReviewPayload(
     case "cabinet":
       return {
         ...base,
+        ...fallback,
         order_id: source.orderId,
         shows_device: values.showsDevice,
       };

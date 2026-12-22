@@ -34,6 +34,7 @@ interface ReviewFormFieldsProps {
   errors: FieldErrors<ReviewFormInput>;
   textLength: number;
   hasOrder: boolean;
+  showLocation: boolean;
   locations: Location[];
 }
 
@@ -43,6 +44,7 @@ export const ReviewFormFields = ({
   errors,
   textLength,
   hasOrder,
+  showLocation,
   locations,
 }: ReviewFormFieldsProps) => {
   const t = useTranslations("reviewForm");
@@ -87,7 +89,7 @@ export const ReviewFormFields = ({
         {errors.rating && <p className={errorClass}>{errors.rating.message}</p>}
       </div>
 
-      {!hasOrder && (
+      {showLocation && (
         <div>
           <label htmlFor="review-location" className={labelClass}>
             {t("fields.location")}
@@ -114,9 +116,11 @@ export const ReviewFormFields = ({
           {errors.locationId && (
             <p className={errorClass}>{errors.locationId.message}</p>
           )}
-          <p className="mt-[9px] text-[12.5px] leading-relaxed text-ws-ink-soft">
-            {t("streetNote")}
-          </p>
+          {!hasOrder && (
+            <p className="mt-[9px] text-[12.5px] leading-relaxed text-ws-ink-soft">
+              {t("streetNote")}
+            </p>
+          )}
         </div>
       )}
 

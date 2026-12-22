@@ -3,6 +3,7 @@ import { mapReviewOrderDtoToReviewOrder } from "@/features/reviews/new/lib/adapt
 import {
   buildReviewPayload,
   type ReviewFormValues,
+  type ReviewPayloadOptions,
   type ReviewSource,
 } from "@/features/reviews/new/lib/schema";
 import { type ReviewOrder } from "@/features/reviews/new/types";
@@ -45,7 +46,10 @@ export const reviewsWriteApi = {
   submit: async (
     source: ReviewSource,
     values: ReviewFormValues,
+    options?: ReviewPayloadOptions,
   ): Promise<void> => {
-    await post(submitUrl(source), buildReviewPayload(source, values));
+    await post(submitUrl(source), buildReviewPayload(source, values, options), {
+      silentErrorStatuses: [429],
+    });
   },
 };

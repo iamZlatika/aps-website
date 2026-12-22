@@ -1,7 +1,7 @@
 export type ReviewOrder = {
   orderNumber: string;
-  locationId: number;
-  locationName: string;
+  locationId: number | null;
+  locationName: string | null;
   deviceType: string;
   manufacturer: string;
   deviceModel: string;

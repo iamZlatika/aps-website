@@ -148,6 +148,33 @@ describe("buildReviewPayload", () => {
     ).toMatchObject({ order_id: 9, shows_device: true });
   });
 
+  it("never sends location_id on an order path unless asked to", () => {
+    for (const source of [
+      { kind: "token", token: "abc" },
+      { kind: "lookup", orderNumber: "APS-1", phone: "067" },
+      { kind: "cabinet", orderId: 9 },
+    ] as const) {
+      expect("location_id" in buildReviewPayload(source, values)).toBe(false);
+    }
+  });
+
+  it("sends the chosen branch on an order path when it is the fallback", () => {
+    expect(
+      buildReviewPayload({ kind: "token", token: "abc" }, values, {
+        sendLocation: true,
+      }),
+    ).toMatchObject({ location_id: 2, shows_device: true });
+  });
+
+  it("omits the fallback branch when none was chosen", () => {
+    const payload = buildReviewPayload(
+      { kind: "token", token: "abc" },
+      { ...values, locationId: null },
+      { sendLocation: true },
+    );
+    expect("location_id" in payload).toBe(false);
+  });
+
   it("omits shows_device entirely on the order-less path", () => {
     const payload = buildReviewPayload({ kind: "street" }, values);
     expect(payload).toEqual({

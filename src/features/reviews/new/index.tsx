@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { useCustomerAuth } from "@/features/auth/hooks/useCustomerAuth";
 import { type OrderListItem } from "@/features/orders/types";
@@ -11,7 +11,12 @@ import {
   useReviewOrder,
 } from "@/features/reviews/new/hooks";
 import {
+  resolveView,
+  type ViewMode,
+} from "@/features/reviews/new/lib/resolveView";
+import {
   type LookupFormValues,
+  type ReviewFormValues,
   type ReviewSource,
 } from "@/features/reviews/new/lib/schema";
 import { OrderLookupForm } from "@/features/reviews/new/OrderLookupForm";
@@ -23,16 +28,18 @@ import {
 import { type ReviewOrder } from "@/features/reviews/new/types";
 import { WebsiteLoader } from "@/widgets/site-shell/Loader";
 
-type View = "entry" | "lookup" | "street";
-
 type Chosen = {
   source: ReviewSource;
   label: string;
   device: string | null;
 } | null;
 
+type ActiveChoice = NonNullable<Chosen>;
+
 const linkClass =
   "text-left text-[13.5px] text-ws-ink-soft underline underline-offset-2 hover:text-ws-ink";
+
+const subscribeNoop = () => () => {};
 
 const joinDevice = (parts: string[]) => parts.filter(Boolean).join(" ");
 
@@ -51,13 +58,14 @@ const ReviewsNewPage = ({
   const orderQuery = useReviewOrder(orderToken);
   const cabinetQuery = useReviewableOrders(isAuthenticated && !orderToken);
 
-  const [view, setView] = useState<View>("entry");
+  const [view, setView] = useState<ViewMode>("entry");
+  const [draft, setDraft] = useState<ReviewFormValues | null>(null);
   const [chosen, setChosen] = useState<Chosen>(null);
   const [lookup, setLookup] = useState<LookupFormValues | null>(null);
   const [thanks, setThanks] = useState<ThanksKind | null>(null);
   const [preselectDismissed, setPreselectDismissed] = useState(false);
 
-  const reset = (next: View) => {
+  const reset = (next: ViewMode) => {
     setChosen(null);
     setPreselectDismissed(true);
     setView(next);
@@ -83,6 +91,17 @@ const ReviewsNewPage = ({
   const activeChoice =
     chosen ?? (preselected ? toCabinetChoice(preselected) : null);
 
+  const isHydrated = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+  const awaitingDeepLink =
+    !orderToken &&
+    preselectedOrderId !== null &&
+    !preselectDismissed &&
+    (!isHydrated || (isAuthenticated && cabinetQuery.isLoading));
+
   const renderSummary = (
     label: string,
     device: string | null,
@@ -100,23 +119,52 @@ const ReviewsNewPage = ({
     </div>
   );
 
-  const content = (() => {
-    if (thanks) return <ReviewThanks kind={thanks} />;
+  const loader = (label: string) => (
+    <div className="flex justify-center py-10" aria-label={label}>
+      <WebsiteLoader />
+    </div>
+  );
 
-    if (orderToken) {
-      if (orderQuery.isLoading) {
-        return (
-          <div className="flex justify-center py-10" aria-label={t("loading")}>
-            <WebsiteLoader />
-          </div>
-        );
-      }
-      const order: ReviewOrder | undefined = orderQuery.data;
-      if (order) {
-        if (order.hasReview) return <ReviewThanks kind="already" />;
+  const backTo = (next: ViewMode, label: string) => (
+    <button type="button" className={linkClass} onClick={() => reset(next)}>
+      {label}
+    </button>
+  );
+
+  const resolved = resolveView({
+    thanks,
+    hasToken: orderToken !== null,
+    tokenStatus: orderQuery.isLoading
+      ? "loading"
+      : orderQuery.data
+        ? "ready"
+        : "error",
+    tokenOrderHasReview: orderQuery.data?.hasReview ?? false,
+    mode: view,
+    hasActiveChoice: activeChoice !== null,
+    isAuthenticated,
+    cabinetLoading: cabinetQuery.isLoading,
+    cabinetCount: cabinetQuery.data?.length ?? 0,
+    awaitingDeepLink,
+  });
+
+  const renderContent = () => {
+    switch (resolved.kind) {
+      case "thanks":
+        return <ReviewThanks kind={resolved.thanks} />;
+
+      case "token-loading":
+        return loader(t("loading"));
+
+      case "token-already":
+        return <ReviewThanks kind="already" />;
+
+      case "token-form": {
+        const order = orderQuery.data as ReviewOrder;
         return (
           <ReviewForm
-            source={{ kind: "token", token: orderToken }}
+            source={{ kind: "token", token: orderToken as string }}
+            askLocation={order.locationId === null}
             summary={renderSummary(
               order.orderNumber,
               joinDevice([
@@ -130,125 +178,101 @@ const ReviewsNewPage = ({
           />
         );
       }
-    }
 
-    if (view === "street") {
-      return (
-        <ReviewForm
-          source={{ kind: "street" }}
-          onSubmitted={setThanks}
-          footer={
-            <button
-              type="button"
-              className={linkClass}
-              onClick={() => reset("entry")}
-            >
-              {t("change.toOrder")}
-            </button>
-          }
-        />
-      );
-    }
-
-    if (activeChoice) {
-      return (
-        <ReviewForm
-          source={activeChoice.source}
-          summary={renderSummary(activeChoice.label, activeChoice.device)}
-          onSubmitted={setThanks}
-          onPairMismatch={() => reset("lookup")}
-          footer={
-            <button
-              type="button"
-              className={linkClass}
-              onClick={() => reset("entry")}
-            >
-              {t("change.toOrder")}
-            </button>
-          }
-        />
-      );
-    }
-
-    const showCabinet =
-      view === "entry" &&
-      !orderToken &&
-      isAuthenticated &&
-      (cabinetQuery.data?.length ?? 0) > 0;
-
-    if (showCabinet && cabinetQuery.data) {
-      return (
-        <div className="flex flex-col gap-5">
-          <CabinetOrderPicker
-            orders={cabinetQuery.data}
-            onPick={pickCabinetOrder}
+      case "street":
+        return (
+          <ReviewForm
+            source={{ kind: "street" }}
+            defaultValues={draft ?? undefined}
+            onSubmitted={setThanks}
+            footer={backTo("lookup", t("change.toLookup"))}
           />
-          <button
-            type="button"
-            className={linkClass}
-            onClick={() => setView("lookup")}
-          >
-            {t("cabinet.other")}
-          </button>
-          <button
-            type="button"
-            className={linkClass}
-            onClick={() => setView("street")}
-          >
-            {t("lookup.aboutService")}
-          </button>
-        </div>
-      );
-    }
+        );
 
-    if (
-      view === "entry" &&
-      !orderToken &&
-      isAuthenticated &&
-      cabinetQuery.isLoading
-    ) {
-      return (
-        <div
-          className="flex justify-center py-10"
-          aria-label={t("cabinet.loading")}
-        >
-          <WebsiteLoader />
-        </div>
-      );
-    }
+      case "choice-form":
+        return (
+          <ReviewForm
+            source={(activeChoice as ActiveChoice).source}
+            summary={renderSummary(
+              (activeChoice as ActiveChoice).label,
+              (activeChoice as ActiveChoice).device,
+            )}
+            defaultValues={draft ?? undefined}
+            onSubmitted={setThanks}
+            onPairMismatch={(values) => {
+              setDraft(values);
+              reset("lookup");
+            }}
+            footer={backTo("entry", t("change.toOrder"))}
+          />
+        );
 
-    return (
-      <div className="flex flex-col gap-5">
-        {orderToken && orderQuery.isError && (
-          <p role="alert" className="text-sm text-ws-red-bright">
-            {t("lookup.tokenInvalid")}
-          </p>
-        )}
-        <OrderLookupForm
-          defaultValues={lookup ?? undefined}
-          onSubmit={(values) => {
-            setLookup(values);
-            setChosen({
-              source: {
-                kind: "lookup",
-                orderNumber: values.orderNumber,
-                phone: values.phone,
-              },
-              label: values.orderNumber,
-              device: null,
-            });
-          }}
-        />
-        <button
-          type="button"
-          className={linkClass}
-          onClick={() => setView("street")}
-        >
-          {t("lookup.aboutService")}
-        </button>
-      </div>
-    );
-  })();
+      case "cabinet-picker":
+        return (
+          <div className="flex flex-col gap-5">
+            <CabinetOrderPicker
+              orders={cabinetQuery.data ?? []}
+              onPick={pickCabinetOrder}
+            />
+            <button
+              type="button"
+              className={linkClass}
+              onClick={() => setView("lookup")}
+            >
+              {t("cabinet.other")}
+            </button>
+            <button
+              type="button"
+              className={linkClass}
+              onClick={() => setView("street")}
+            >
+              {t("lookup.aboutService")}
+            </button>
+          </div>
+        );
+
+      case "cabinet-loading":
+        return loader(t("cabinet.loading"));
+
+      case "lookup":
+        return (
+          <div className="flex flex-col gap-5">
+            {orderToken && orderQuery.isError && (
+              <p role="alert" className="text-sm text-ws-red-bright">
+                {t("lookup.tokenInvalid")}
+              </p>
+            )}
+            {isAuthenticated &&
+              !orderToken &&
+              cabinetQuery.data?.length === 0 && (
+                <p className="text-sm text-ws-ink-soft">{t("cabinet.empty")}</p>
+              )}
+            <OrderLookupForm
+              defaultValues={lookup ?? undefined}
+              onSubmit={(values) => {
+                setLookup(values);
+                setChosen({
+                  source: {
+                    kind: "lookup",
+                    orderNumber: values.orderNumber,
+                    phone: values.phone,
+                  },
+                  label: values.orderNumber,
+                  device: null,
+                });
+              }}
+            />
+            <button
+              type="button"
+              className={linkClass}
+              onClick={() => setView("street")}
+            >
+              {t("lookup.aboutService")}
+            </button>
+          </div>
+        );
+    }
+  };
 
   return (
     <section className="ws-section" aria-labelledby="review-new-heading">
@@ -263,7 +287,7 @@ const ReviewsNewPage = ({
               {t("intro")}
             </p>
           </header>
-          {content}
+          {renderContent()}
         </div>
       </div>
     </section>

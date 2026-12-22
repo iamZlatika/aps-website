@@ -5,6 +5,7 @@ import { type OrderListItem } from "@/features/orders/types";
 import { reviewsWriteApi } from "@/features/reviews/new/api/client";
 import {
   type ReviewFormValues,
+  type ReviewPayloadOptions,
   type ReviewSource,
 } from "@/features/reviews/new/lib/schema";
 import { type ReviewOrder } from "@/features/reviews/new/types";
@@ -35,7 +36,10 @@ export const useReviewableOrders = (enabled: boolean) =>
     retry: false,
   });
 
-export const useSubmitReview = (source: ReviewSource) =>
+export const useSubmitReview = (
+  source: ReviewSource,
+  options?: ReviewPayloadOptions,
+) =>
   useMutation<void, Error, ReviewFormValues>({
-    mutationFn: (values) => reviewsWriteApi.submit(source, values),
+    mutationFn: (values) => reviewsWriteApi.submit(source, values, options),
   });
