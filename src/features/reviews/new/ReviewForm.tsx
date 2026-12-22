@@ -19,6 +19,7 @@ import {
 } from "@/features/reviews/new/lib/schema";
 import { ReviewFormFields } from "@/features/reviews/new/ReviewFormFields";
 import { type ThanksKind } from "@/features/reviews/new/ReviewThanks";
+import { usePrefillAuthorName } from "@/features/reviews/new/usePrefillAuthorName";
 import { queryKeys } from "@/shared/api/queryKeys";
 import { isApiError } from "@/shared/lib/errors/services";
 
@@ -56,6 +57,8 @@ export const ReviewForm = ({
     control,
     register,
     handleSubmit,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<ReviewFormInput, unknown, ReviewFormValues>({
     resolver: zodResolver(schema),
@@ -68,6 +71,8 @@ export const ReviewForm = ({
       ...defaultValues,
     },
   });
+
+  usePrefillAuthorName({ getValues, setValue });
 
   const textLength = (useWatch({ control, name: "text" }) ?? "").length;
   const mutation = useSubmitReview(source, {
