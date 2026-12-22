@@ -20,6 +20,8 @@ export const queryKeys = {
         "orders",
         ...(page !== undefined ? [page] : []),
       ] as const,
+    reviewableOrders: () =>
+      [...queryKeys.customer.all, "orders", "reviewable"] as const,
     orderDetail: (id: number) =>
       [...queryKeys.customer.all, "orders", "detail", id] as const,
   },

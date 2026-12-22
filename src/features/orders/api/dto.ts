@@ -17,6 +17,8 @@ export const OrderListItemDtoSchema = z.object({
   remaining_to_pay: z.string(),
   due_date: z.iso.datetime(),
   closed_at: z.iso.datetime().nullable(),
+  can_review: z.boolean(),
+  has_review: z.boolean(),
   created_at: z.iso.datetime(),
   updated_at: z.iso.datetime(),
 });

@@ -32,6 +32,8 @@ export function mapOrderListItemDtoToOrderListItem(
     remainingToPay: dto.remaining_to_pay,
     dueDate: dto.due_date,
     closedAt: dto.closed_at,
+    canReview: dto.can_review,
+    hasReview: dto.has_review,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };

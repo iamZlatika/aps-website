@@ -1,0 +1,258 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { useCustomerAuth } from "@/features/auth/hooks/useCustomerAuth";
+import { type OrderListItem } from "@/features/orders/types";
+import { CabinetOrderPicker } from "@/features/reviews/new/CabinetOrderPicker";
+import {
+  useReviewableOrders,
+  useReviewOrder,
+} from "@/features/reviews/new/hooks";
+import {
+  type LookupFormValues,
+  type ReviewSource,
+} from "@/features/reviews/new/lib/schema";
+import { OrderLookupForm } from "@/features/reviews/new/OrderLookupForm";
+import { ReviewForm } from "@/features/reviews/new/ReviewForm";
+import {
+  ReviewThanks,
+  type ThanksKind,
+} from "@/features/reviews/new/ReviewThanks";
+import { type ReviewOrder } from "@/features/reviews/new/types";
+import { WebsiteLoader } from "@/widgets/site-shell/Loader";
+
+type View = "entry" | "lookup" | "street";
+
+type Chosen = {
+  source: ReviewSource;
+  label: string;
+  device: string | null;
+} | null;
+
+const linkClass =
+  "text-left text-[13.5px] text-ws-ink-soft underline underline-offset-2 hover:text-ws-ink";
+
+const joinDevice = (parts: string[]) => parts.filter(Boolean).join(" ");
+
+interface ReviewsNewPageProps {
+  orderToken: string | null;
+}
+
+const ReviewsNewPage = ({ orderToken }: ReviewsNewPageProps) => {
+  const t = useTranslations("reviewForm");
+  const { isAuthenticated } = useCustomerAuth();
+
+  const orderQuery = useReviewOrder(orderToken);
+  const cabinetQuery = useReviewableOrders(isAuthenticated && !orderToken);
+
+  const [view, setView] = useState<View>("entry");
+  const [chosen, setChosen] = useState<Chosen>(null);
+  const [lookup, setLookup] = useState<LookupFormValues | null>(null);
+  const [thanks, setThanks] = useState<ThanksKind | null>(null);
+
+  const reset = (next: View) => {
+    setChosen(null);
+    setView(next);
+  };
+
+  const pickCabinetOrder = (order: OrderListItem) =>
+    setChosen({
+      source: { kind: "cabinet", orderId: order.id },
+      label: order.orderNumber,
+      device: joinDevice([
+        order.deviceType,
+        order.manufacturer,
+        order.deviceModel,
+      ]),
+    });
+
+  const renderSummary = (
+    label: string,
+    device: string | null,
+    issue?: string,
+  ) => (
+    <div className="rounded-[14px] border border-ws-line bg-[rgba(255,255,255,0.02)] p-4">
+      <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-ws-ink-mute">
+        {t("repaired")}
+      </p>
+      <p className="mt-2 text-[13px] font-semibold tabular-nums text-ws-ink">
+        {t("repairedOrder", { number: label })}
+      </p>
+      {device && <p className="mt-1 text-sm text-ws-ink-soft">{device}</p>}
+      {issue && <p className="mt-1 text-[13px] text-ws-ink-mute">{issue}</p>}
+    </div>
+  );
+
+  const content = (() => {
+    if (thanks) return <ReviewThanks kind={thanks} />;
+
+    if (orderToken) {
+      if (orderQuery.isLoading) {
+        return (
+          <div className="flex justify-center py-10" aria-label={t("loading")}>
+            <WebsiteLoader />
+          </div>
+        );
+      }
+      const order: ReviewOrder | undefined = orderQuery.data;
+      if (order) {
+        if (order.hasReview) return <ReviewThanks kind="already" />;
+        return (
+          <ReviewForm
+            source={{ kind: "token", token: orderToken }}
+            summary={renderSummary(
+              order.orderNumber,
+              joinDevice([
+                order.deviceType,
+                order.manufacturer,
+                order.deviceModel,
+              ]),
+              order.issueType,
+            )}
+            onSubmitted={setThanks}
+          />
+        );
+      }
+    }
+
+    if (view === "street") {
+      return (
+        <ReviewForm
+          source={{ kind: "street" }}
+          onSubmitted={setThanks}
+          footer={
+            <button
+              type="button"
+              className={linkClass}
+              onClick={() => reset("entry")}
+            >
+              {t("change.toOrder")}
+            </button>
+          }
+        />
+      );
+    }
+
+    if (chosen) {
+      return (
+        <ReviewForm
+          source={chosen.source}
+          summary={renderSummary(chosen.label, chosen.device)}
+          onSubmitted={setThanks}
+          onPairMismatch={() => reset("lookup")}
+          footer={
+            <button
+              type="button"
+              className={linkClass}
+              onClick={() => reset("entry")}
+            >
+              {t("change.toOrder")}
+            </button>
+          }
+        />
+      );
+    }
+
+    const showCabinet =
+      view === "entry" &&
+      !orderToken &&
+      isAuthenticated &&
+      (cabinetQuery.data?.length ?? 0) > 0;
+
+    if (showCabinet && cabinetQuery.data) {
+      return (
+        <div className="flex flex-col gap-5">
+          <CabinetOrderPicker
+            orders={cabinetQuery.data}
+            onPick={pickCabinetOrder}
+          />
+          <button
+            type="button"
+            className={linkClass}
+            onClick={() => setView("lookup")}
+          >
+            {t("cabinet.other")}
+          </button>
+          <button
+            type="button"
+            className={linkClass}
+            onClick={() => setView("street")}
+          >
+            {t("lookup.aboutService")}
+          </button>
+        </div>
+      );
+    }
+
+    if (
+      view === "entry" &&
+      !orderToken &&
+      isAuthenticated &&
+      cabinetQuery.isLoading
+    ) {
+      return (
+        <div
+          className="flex justify-center py-10"
+          aria-label={t("cabinet.loading")}
+        >
+          <WebsiteLoader />
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex flex-col gap-5">
+        {orderToken && orderQuery.isError && (
+          <p role="alert" className="text-sm text-ws-red-bright">
+            {t("lookup.tokenInvalid")}
+          </p>
+        )}
+        <OrderLookupForm
+          defaultValues={lookup ?? undefined}
+          onSubmit={(values) => {
+            setLookup(values);
+            setChosen({
+              source: {
+                kind: "lookup",
+                orderNumber: values.orderNumber,
+                phone: values.phone,
+              },
+              label: values.orderNumber,
+              device: null,
+            });
+          }}
+        />
+        <button
+          type="button"
+          className={linkClass}
+          onClick={() => setView("street")}
+        >
+          {t("lookup.aboutService")}
+        </button>
+      </div>
+    );
+  })();
+
+  return (
+    <section className="ws-section" aria-labelledby="review-new-heading">
+      <div className="ws-wrap">
+        <div className="mx-auto flex max-w-[640px] flex-col gap-8">
+          <header>
+            <p className="ws-section-eyebrow">{t("eyebrow")}</p>
+            <h1 id="review-new-heading" className="ws-section-title">
+              {t("heading")} <strong>{t("headingBold")}</strong>
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-ws-ink-soft">
+              {t("intro")}
+            </p>
+          </header>
+          {content}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default ReviewsNewPage;

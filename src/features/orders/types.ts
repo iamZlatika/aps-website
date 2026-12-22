@@ -15,6 +15,8 @@ export type OrderListItem = {
   remainingToPay: string;
   dueDate: string;
   closedAt: string | null;
+  canReview: boolean;
+  hasReview: boolean;
   createdAt: string;
   updatedAt: string;
 };
