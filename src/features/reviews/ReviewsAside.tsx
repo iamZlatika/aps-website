@@ -2,10 +2,10 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { type Location } from "@/entities/location/types";
-import { GoogleSpinnerIcon } from "@/features/reviews/GoogleSpinnerIcon";
-import { resolveGoogleLinks } from "@/features/reviews/lib/googleLinks";
+import { resolveGoogleReviewUrl } from "@/features/reviews/lib/googleLinks";
 import { buildLeaveReviewHref } from "@/features/reviews/lib/reviewsHref";
 import { type ReviewsSummary } from "@/features/reviews/types";
+import { GoogleIcon } from "@/shared/components/icons/GoogleIcon";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 
 const STARS = [5, 4, 3, 2, 1] as const;
@@ -26,8 +26,7 @@ export const ReviewsAside = ({
   const { average, count, distribution } = summary;
   const hasScore = count > 0;
   const isEmpty = total === 0;
-  const { viewUrl: googleReviewsUrl, writeUrl: googleWriteUrl } =
-    resolveGoogleLinks(activeLocation);
+  const googleReviewUrl = resolveGoogleReviewUrl(activeLocation);
   const address = localize(activeLocation.addressRu, activeLocation.addressUa);
 
   return (
@@ -112,38 +111,16 @@ export const ReviewsAside = ({
           {t("reviews.leaveReview")}
         </Link>
 
-        {(googleReviewsUrl || googleWriteUrl) && (
-          <div className="flex flex-col gap-2 border-t border-ws-line-soft pt-4 text-xs text-ws-ink-mute">
-            <span className="flex items-center gap-2">
-              <GoogleSpinnerIcon
-                className="h-[14px] w-[14px] shrink-0"
-                strokeWidth={6}
-              />
-              {t("reviews.googleTitle")}
-            </span>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              {googleReviewsUrl && (
-                <a
-                  href={googleReviewsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ws-ink-soft underline-offset-2 hover:text-ws-ink hover:underline"
-                >
-                  {t("reviews.googleView")}
-                </a>
-              )}
-              {googleWriteUrl && (
-                <a
-                  href={googleWriteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ws-ink-soft underline-offset-2 hover:text-ws-ink hover:underline"
-                >
-                  {t("reviews.googleWrite")}
-                </a>
-              )}
-            </div>
-          </div>
+        {googleReviewUrl && (
+          <a
+            href={googleReviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ws-btn ws-btn-ghost w-full justify-center text-center no-underline"
+          >
+            <GoogleIcon className="size-[18px] shrink-0" />
+            {t("reviews.googleWrite")}
+          </a>
         )}
       </div>
     </aside>
