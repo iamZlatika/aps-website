@@ -12,6 +12,7 @@ import {
   type ReviewFormInput,
   type ReviewFormValues,
 } from "@/features/reviews/new/lib/schema";
+import { SelectField } from "@/shared/components/ui/SelectField";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 import { cn } from "@/shared/lib/utils";
 
@@ -91,28 +92,30 @@ export const ReviewFormFields = ({
 
       {showLocation && (
         <div>
-          <label htmlFor="review-location" className={labelClass}>
+          <span id="review-location-label" className={labelClass}>
             {t("fields.location")}
-          </label>
-          <select
-            id="review-location"
-            defaultValue=""
-            {...register("locationId", {
-              setValueAs: (value: string) =>
-                value === "" ? null : Number(value),
-            })}
-            className={inputClass(!!errors.locationId)}
-          >
-            <option value="" disabled>
-              {t("fields.locationPlaceholder")}
-            </option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name},{" "}
-                {localize(location.addressRu, location.addressUa)}
-              </option>
-            ))}
-          </select>
+          </span>
+          <Controller
+            control={control}
+            name="locationId"
+            render={({ field }) => (
+              <SelectField
+                ref={field.ref}
+                id="review-location"
+                labelId="review-location-label"
+                value={field.value}
+                options={locations.map((location) => ({
+                  value: location.id,
+                  label: `${location.name}, ${localize(location.addressRu, location.addressUa)}`,
+                }))}
+                placeholder={t("fields.locationPlaceholder")}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                invalid={!!errors.locationId}
+                className={inputClass(!!errors.locationId)}
+              />
+            )}
+          />
           {errors.locationId && (
             <p className={errorClass}>{errors.locationId.message}</p>
           )}
