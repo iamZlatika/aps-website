@@ -186,10 +186,8 @@ const ReviewsNewPage = ({
           <ReviewForm
             source={{ kind: "street" }}
             defaultValues={{
-              ...(preselectedLocationId !== null && {
-                locationId: preselectedLocationId,
-              }),
               ...draft,
+              locationId: draft?.locationId ?? preselectedLocationId,
             }}
             onSubmitted={setThanks}
             footer={backTo("lookup", t("change.toLookup"))}

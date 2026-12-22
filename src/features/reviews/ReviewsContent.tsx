@@ -6,12 +6,8 @@ import { ReviewBranchTabs } from "@/features/reviews/ReviewBranchTabs";
 import { ReviewCard } from "@/features/reviews/ReviewCard";
 import { ReviewsAside } from "@/features/reviews/ReviewsAside";
 import { ReviewsPagination } from "@/features/reviews/ReviewsPagination";
-import { type ReviewsResult } from "@/features/reviews/types";
+import { type LocationReviews } from "@/features/reviews/types";
 import { useLocalize } from "@/shared/hooks/useLocalize";
-
-type LocationReviews = ReviewsResult & {
-  locationId: number;
-};
 
 interface ReviewsContentProps {
   locations: Location[];
@@ -68,7 +64,9 @@ export const ReviewsContent = ({
               <ReviewCard key={review.id} review={review} />
             ))
           ) : (
-            <p className="text-ws-sm text-ws-ink-mute">{t("reviews.empty")}</p>
+            <p className="text-ws-sm text-ws-ink-mute">
+              {t(activeEntry ? "reviews.empty" : "reviews.unavailable")}
+            </p>
           )}
         </div>
         {activeEntry && (

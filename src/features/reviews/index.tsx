@@ -7,6 +7,7 @@ import {
   buildReviewsHref,
   parsePositiveInt,
 } from "@/features/reviews/lib/reviewsHref";
+import { collectLoadedReviews } from "@/features/reviews/lib/service";
 import { ReviewsContent } from "@/features/reviews/ReviewsContent";
 import { serializeJsonLd } from "@/shared/lib/serializeJsonLd";
 
@@ -28,7 +29,7 @@ const ReviewsPage = async ({ searchParams }: ReviewsPageProps) => {
     locations[0];
   const requestedPage = parsePositiveInt(params.page) ?? 1;
 
-  const allReviews = await Promise.all(
+  const results = await Promise.allSettled(
     locations.map(async (location) => ({
       locationId: location.id,
       ...(await reviewsServerApi.getReviews(
@@ -37,6 +38,7 @@ const ReviewsPage = async ({ searchParams }: ReviewsPageProps) => {
       )),
     })),
   );
+  const allReviews = collectLoadedReviews(results);
 
   const activeEntry = allReviews.find(
     (entry) => entry.locationId === activeLocation?.id,

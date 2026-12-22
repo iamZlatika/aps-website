@@ -15,3 +15,26 @@ export function parsePositiveInt(value: string | undefined): number | null {
 export function buildLeaveReviewHref(locationId: number): string {
   return `${WEBSITE_ROUTES.reviews}/new?branch=${locationId}`;
 }
+
+export function buildLeaveOrderReviewHref(orderId: number): string {
+  return `${WEBSITE_ROUTES.reviews}/new?order_id=${orderId}`;
+}
+
+// The first branch is what plain /reviews shows, so its first page shares
+// that address; an unknown branch falls back to the first one too.
+export function buildReviewsCanonicalPath(
+  params: { branch?: string; page?: string },
+  locationIds: number[],
+): string {
+  const [defaultId] = locationIds;
+  if (defaultId === undefined) return WEBSITE_ROUTES.reviews;
+
+  const requestedId = parsePositiveInt(params.branch);
+  const branchId =
+    locationIds.find((locationId) => locationId === requestedId) ?? defaultId;
+  const page = parsePositiveInt(params.page) ?? 1;
+
+  return branchId === defaultId && page === 1
+    ? WEBSITE_ROUTES.reviews
+    : buildReviewsHref(branchId, page);
+}

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildLeaveOrderReviewHref,
   buildLeaveReviewHref,
+  buildReviewsCanonicalPath,
   buildReviewsHref,
   parsePositiveInt,
 } from "@/features/reviews/lib/reviewsHref";
@@ -38,5 +40,31 @@ describe("buildLeaveReviewHref", () => {
       "http://x",
     ).searchParams.get("branch");
     expect(parsePositiveInt(branch ?? undefined)).toBe(7);
+  });
+});
+
+describe("buildLeaveOrderReviewHref", () => {
+  it("points to the form for that order", () => {
+    expect(buildLeaveOrderReviewHref(12)).toBe("/reviews/new?order_id=12");
+  });
+});
+
+describe("buildReviewsCanonicalPath", () => {
+  const canonical = (params: { branch?: string; page?: string }) =>
+    buildReviewsCanonicalPath(params, [2, 1]);
+
+  it("gives other branches and later pages their own canonical", () => {
+    expect(canonical({ branch: "1" })).toBe("/reviews?branch=1");
+    expect(canonical({ branch: "1", page: "2" })).toBe(
+      "/reviews?branch=1&page=2",
+    );
+    expect(canonical({ page: "2" })).toBe("/reviews?branch=2&page=2");
+  });
+
+  it("keeps one address for the default branch and unknown ones", () => {
+    expect(canonical({})).toBe("/reviews");
+    expect(canonical({ branch: "2" })).toBe("/reviews");
+    expect(canonical({ branch: "999" })).toBe("/reviews");
+    expect(buildReviewsCanonicalPath({ branch: "1" }, [])).toBe("/reviews");
   });
 });

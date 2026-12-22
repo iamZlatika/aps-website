@@ -40,3 +40,7 @@ export type ReviewsResult = {
   pagination: ReviewsPagination;
   summary: ReviewsSummary;
 };
+
+export type LocationReviews = ReviewsResult & {
+  locationId: number;
+};

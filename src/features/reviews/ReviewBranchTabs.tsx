@@ -39,9 +39,11 @@ export const ReviewBranchTabs = ({
           >
             <PinIcon className="h-[15px] w-[15px] shrink-0" />
             {street}, {location.building}
-            <span className="text-[11px] font-semibold opacity-70">
-              · {reviewCounts.get(location.id) ?? 0}
-            </span>
+            {reviewCounts.has(location.id) && (
+              <span className="text-[11px] font-semibold opacity-70">
+                · {reviewCounts.get(location.id)}
+              </span>
+            )}
           </Link>
         );
       })}
