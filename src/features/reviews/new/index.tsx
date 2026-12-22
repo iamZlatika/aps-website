@@ -38,9 +38,13 @@ const joinDevice = (parts: string[]) => parts.filter(Boolean).join(" ");
 
 interface ReviewsNewPageProps {
   orderToken: string | null;
+  preselectedOrderId: number | null;
 }
 
-const ReviewsNewPage = ({ orderToken }: ReviewsNewPageProps) => {
+const ReviewsNewPage = ({
+  orderToken,
+  preselectedOrderId,
+}: ReviewsNewPageProps) => {
   const t = useTranslations("reviewForm");
   const { isAuthenticated } = useCustomerAuth();
 
@@ -51,22 +55,33 @@ const ReviewsNewPage = ({ orderToken }: ReviewsNewPageProps) => {
   const [chosen, setChosen] = useState<Chosen>(null);
   const [lookup, setLookup] = useState<LookupFormValues | null>(null);
   const [thanks, setThanks] = useState<ThanksKind | null>(null);
+  const [preselectDismissed, setPreselectDismissed] = useState(false);
 
   const reset = (next: View) => {
     setChosen(null);
+    setPreselectDismissed(true);
     setView(next);
   };
 
+  const toCabinetChoice = (order: OrderListItem): Chosen => ({
+    source: { kind: "cabinet", orderId: order.id },
+    label: order.orderNumber,
+    device: joinDevice([
+      order.deviceType,
+      order.manufacturer,
+      order.deviceModel,
+    ]),
+  });
+
   const pickCabinetOrder = (order: OrderListItem) =>
-    setChosen({
-      source: { kind: "cabinet", orderId: order.id },
-      label: order.orderNumber,
-      device: joinDevice([
-        order.deviceType,
-        order.manufacturer,
-        order.deviceModel,
-      ]),
-    });
+    setChosen(toCabinetChoice(order));
+
+  const preselected =
+    !preselectDismissed && !orderToken && preselectedOrderId !== null
+      ? cabinetQuery.data?.find((order) => order.id === preselectedOrderId)
+      : undefined;
+  const activeChoice =
+    chosen ?? (preselected ? toCabinetChoice(preselected) : null);
 
   const renderSummary = (
     label: string,
@@ -135,11 +150,11 @@ const ReviewsNewPage = ({ orderToken }: ReviewsNewPageProps) => {
       );
     }
 
-    if (chosen) {
+    if (activeChoice) {
       return (
         <ReviewForm
-          source={chosen.source}
-          summary={renderSummary(chosen.label, chosen.device)}
+          source={activeChoice.source}
+          summary={renderSummary(activeChoice.label, activeChoice.device)}
           onSubmitted={setThanks}
           onPairMismatch={() => reset("lookup")}
           footer={
