@@ -3,16 +3,12 @@ import { useTranslations } from "next-intl";
 
 import { type Location } from "@/entities/location/types";
 import { GoogleSpinnerIcon } from "@/features/reviews/GoogleSpinnerIcon";
-import {
-  buildGoogleReviewsUrl,
-  buildGoogleWriteReviewUrl,
-} from "@/features/reviews/lib/googleLinks";
+import { resolveGoogleLinks } from "@/features/reviews/lib/googleLinks";
+import { buildLeaveReviewHref } from "@/features/reviews/lib/reviewsHref";
 import { type ReviewsSummary } from "@/features/reviews/types";
 import { useLocalize } from "@/shared/hooks/useLocalize";
-import { WEBSITE_ROUTES } from "@/widgets/site-shell/routes";
 
 const STARS = [5, 4, 3, 2, 1] as const;
-const LEAVE_REVIEW_HREF = `${WEBSITE_ROUTES.reviews}/new`;
 
 interface ReviewsAsideProps {
   activeLocation: Location;
@@ -30,10 +26,8 @@ export const ReviewsAside = ({
   const { average, count, distribution } = summary;
   const hasScore = count > 0;
   const isEmpty = total === 0;
-  const googleReviewsUrl = buildGoogleReviewsUrl(activeLocation.googlePlaceId);
-  const googleWriteUrl = buildGoogleWriteReviewUrl(
-    activeLocation.googlePlaceId,
-  );
+  const { viewUrl: googleReviewsUrl, writeUrl: googleWriteUrl } =
+    resolveGoogleLinks(activeLocation);
   const address = localize(activeLocation.addressRu, activeLocation.addressUa);
 
   return (
@@ -112,7 +106,7 @@ export const ReviewsAside = ({
         )}
 
         <Link
-          href={LEAVE_REVIEW_HREF}
+          href={buildLeaveReviewHref(activeLocation.id)}
           className="ws-reviews-cta flex transform-gpu items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-ws-ember-bright to-ws-ember px-5 py-3.5 text-sm font-semibold no-underline shadow-[0_12px_30px_-12px_rgba(238,122,58,0.5)] transition-transform hover:-translate-y-px"
         >
           {t("reviews.leaveReview")}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildLeaveReviewHref,
   buildReviewsHref,
   parsePositiveInt,
 } from "@/features/reviews/lib/reviewsHref";
@@ -23,5 +24,19 @@ describe("parsePositiveInt", () => {
     expect(parsePositiveInt("-1")).toBeNull();
     expect(parsePositiveInt("2abc")).toBeNull();
     expect(parsePositiveInt(undefined)).toBeNull();
+  });
+});
+
+describe("buildLeaveReviewHref", () => {
+  it("carries the active branch to the review form", () => {
+    expect(buildLeaveReviewHref(3)).toBe("/reviews/new?branch=3");
+  });
+
+  it("round-trips through parsePositiveInt", () => {
+    const branch = new URL(
+      buildLeaveReviewHref(7),
+      "http://x",
+    ).searchParams.get("branch");
+    expect(parsePositiveInt(branch ?? undefined)).toBe(7);
   });
 });

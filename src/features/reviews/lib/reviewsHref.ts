@@ -11,3 +11,7 @@ export function parsePositiveInt(value: string | undefined): number | null {
   const parsed = Number.parseInt(value, 10);
   return parsed > 0 ? parsed : null;
 }
+
+export function buildLeaveReviewHref(locationId: number): string {
+  return `${WEBSITE_ROUTES.reviews}/new?branch=${locationId}`;
+}

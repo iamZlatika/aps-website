@@ -40,7 +40,10 @@ const ReviewsPage = async ({ searchParams }: ReviewsPageProps) => {
   const activeEntry = allReviews.find(
     (entry) => entry.locationId === activeLocation?.id,
   );
-  if (activeEntry && requestedPage > activeEntry.pagination.lastPage) {
+  if (
+    activeEntry &&
+    requestedPage > Math.max(activeEntry.pagination.lastPage, 1)
+  ) {
     redirect(
       buildReviewsHref(
         activeLocation.id,

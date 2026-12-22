@@ -46,11 +46,13 @@ const joinDevice = (parts: string[]) => parts.filter(Boolean).join(" ");
 interface ReviewsNewPageProps {
   orderToken: string | null;
   preselectedOrderId: number | null;
+  preselectedLocationId: number | null;
 }
 
 const ReviewsNewPage = ({
   orderToken,
   preselectedOrderId,
+  preselectedLocationId,
 }: ReviewsNewPageProps) => {
   const t = useTranslations("reviewForm");
   const { isAuthenticated } = useCustomerAuth();
@@ -183,7 +185,12 @@ const ReviewsNewPage = ({
         return (
           <ReviewForm
             source={{ kind: "street" }}
-            defaultValues={draft ?? undefined}
+            defaultValues={{
+              ...(preselectedLocationId !== null && {
+                locationId: preselectedLocationId,
+              }),
+              ...draft,
+            }}
             onSubmitted={setThanks}
             footer={backTo("lookup", t("change.toLookup"))}
           />

@@ -65,7 +65,9 @@ export const ReviewCard = ({ review }: ReviewCardProps) => {
           </span>
         ))}
       </div>
-      <p className="text-sm leading-[1.6] text-ws-ink-soft">{review.text}</p>
+      <p className="whitespace-pre-line break-words text-sm leading-[1.6] text-ws-ink-soft">
+        {review.text}
+      </p>
       {deviceLine && (
         <p className="mt-3 text-[12.5px] text-ws-ink-mute">{deviceLine}</p>
       )}
@@ -77,7 +79,7 @@ export const ReviewCard = ({ review }: ReviewCardProps) => {
             </span>
             {replyDate && <span>{replyDate}</span>}
           </div>
-          <p className="text-[13.5px] leading-[1.6] text-ws-ink-soft">
+          <p className="whitespace-pre-line break-words text-[13.5px] leading-[1.6] text-ws-ink-soft">
             {review.reply.text}
           </p>
         </div>

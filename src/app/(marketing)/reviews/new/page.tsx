@@ -10,13 +10,14 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ order?: string; order_id?: string }>;
+  searchParams: Promise<{ order?: string; order_id?: string; branch?: string }>;
 }) {
-  const { order, order_id: orderId } = await searchParams;
+  const { order, order_id: orderId, branch } = await searchParams;
   return (
     <ReviewsNewPage
       orderToken={order?.trim() || null}
       preselectedOrderId={parsePositiveInt(orderId)}
+      preselectedLocationId={parsePositiveInt(branch)}
     />
   );
 }
