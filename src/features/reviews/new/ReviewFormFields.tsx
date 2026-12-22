@@ -133,7 +133,7 @@ export const ReviewFormFields = ({
           rows={5}
           placeholder={t("fields.textPlaceholder")}
           {...register("text")}
-          className={inputClass(!!errors.text)}
+          className={cn(inputClass(!!errors.text), "resize-none")}
         />
         <div className="mt-[7px] flex justify-between gap-3">
           {errors.text ? (
@@ -182,8 +182,13 @@ export const ReviewFormFields = ({
             {...register("showsDevice")}
             className="mt-[3px] size-4 shrink-0 accent-[var(--ws-ember)]"
           />
-          <span className="text-[13.5px] leading-relaxed text-ws-ink-soft">
-            {t("fields.showsDevice")}
+          <span className="flex flex-col gap-1">
+            <span className="text-[14.5px] font-semibold leading-snug text-ws-ink">
+              {t("fields.showsDevice")}
+            </span>
+            <span className="text-[13px] leading-relaxed text-ws-ink-soft">
+              {t("fields.showsDeviceHint")}
+            </span>
           </span>
         </label>
       )}

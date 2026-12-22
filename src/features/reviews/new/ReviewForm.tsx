@@ -18,14 +18,16 @@ import {
   type ReviewSource,
 } from "@/features/reviews/new/lib/schema";
 import { ReviewFormFields } from "@/features/reviews/new/ReviewFormFields";
+import { ReviewOrderSummary } from "@/features/reviews/new/ReviewOrderSummary";
 import { type ThanksKind } from "@/features/reviews/new/ReviewThanks";
+import { type ReviewSummary } from "@/features/reviews/new/types";
 import { usePrefillAuthorName } from "@/features/reviews/new/usePrefillAuthorName";
 import { queryKeys } from "@/shared/api/queryKeys";
 import { isApiError } from "@/shared/lib/errors/services";
 
 interface ReviewFormProps {
   source: ReviewSource;
-  summary?: ReactNode;
+  summary?: ReviewSummary;
   footer?: ReactNode;
   askLocation?: boolean;
   defaultValues?: Partial<ReviewFormInput>;
@@ -75,6 +77,7 @@ export const ReviewForm = ({
   usePrefillAuthorName({ getValues, setValue });
 
   const textLength = (useWatch({ control, name: "text" }) ?? "").length;
+  const showsDevice = useWatch({ control, name: "showsDevice" }) ?? false;
   const mutation = useSubmitReview(source, {
     sendLocation: hasOrder && askLocation,
   });
@@ -126,7 +129,9 @@ export const ReviewForm = ({
       noValidate
       className="flex flex-col gap-6"
     >
-      {summary}
+      {summary && (
+        <ReviewOrderSummary summary={summary} showsDevice={showsDevice} />
+      )}
       <ReviewFormFields
         control={control}
         register={register}

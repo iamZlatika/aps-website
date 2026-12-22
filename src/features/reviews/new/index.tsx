@@ -99,23 +99,6 @@ const ReviewsNewPage = ({
     !preselectDismissed &&
     (!isHydrated || (isAuthenticated && cabinetQuery.isLoading));
 
-  const renderSummary = (
-    label: string,
-    device: string | null,
-    issue?: string,
-  ) => (
-    <div className="rounded-[14px] border border-ws-line bg-[rgba(255,255,255,0.02)] p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-ws-ink-mute">
-        {t("repaired")}
-      </p>
-      <p className="mt-2 text-[13px] font-semibold tabular-nums text-ws-ink">
-        {t("repairedOrder", { number: label })}
-      </p>
-      {device && <p className="mt-1 text-sm text-ws-ink-soft">{device}</p>}
-      {issue && <p className="mt-1 text-[13px] text-ws-ink-mute">{issue}</p>}
-    </div>
-  );
-
   const loader = (label: string) => (
     <div className="flex justify-center py-10" aria-label={label}>
       <WebsiteLoader />
@@ -162,15 +145,15 @@ const ReviewsNewPage = ({
           <ReviewForm
             source={{ kind: "token", token: orderToken as string }}
             askLocation={order.locationId === null}
-            summary={renderSummary(
-              order.orderNumber,
-              joinDevice([
+            summary={{
+              label: order.orderNumber,
+              device: joinDevice([
                 order.deviceType,
                 order.manufacturer,
                 order.deviceModel,
               ]),
-              order.issueType,
-            )}
+              issue: order.issueType,
+            }}
             onSubmitted={setThanks}
           />
         );
@@ -193,10 +176,7 @@ const ReviewsNewPage = ({
         return (
           <ReviewForm
             source={(activeChoice as ActiveChoice).source}
-            summary={renderSummary(
-              (activeChoice as ActiveChoice).label,
-              (activeChoice as ActiveChoice).device,
-            )}
+            summary={activeChoice as ActiveChoice}
             defaultValues={draft ?? undefined}
             onSubmitted={setThanks}
             onPairMismatch={(values) => {

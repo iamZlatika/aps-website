@@ -8,3 +8,10 @@ export type ReviewOrder = {
   issueType: string;
   hasReview: boolean;
 };
+
+/** What the review is about, shown above the form. */
+export type ReviewSummary = {
+  label: string;
+  device: string | null;
+  issue?: string;
+};
