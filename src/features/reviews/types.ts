@@ -1,8 +1,35 @@
+export type ReviewAuthorBadge = "regular_customer" | "customer" | "visitor";
+
+export type ReviewDevice = {
+  deviceType: string;
+  manufacturer: string;
+  deviceModel: string;
+  issueType: string;
+};
+
+export type ReviewReply = {
+  text: string;
+  repliedAt: string;
+};
+
 export type Review = {
-  id: string;
+  id: number;
   authorName: string;
-  authorPhotoUrl: string;
+  authorBadge: ReviewAuthorBadge;
   rating: number;
   text: string;
   publishedAt: string;
+  device: ReviewDevice | null;
+  reply: ReviewReply | null;
+};
+
+export type ReviewsSummary = {
+  average: number;
+  count: number;
+  distribution: Record<1 | 2 | 3 | 4 | 5, number>;
+};
+
+export type ReviewsResult = {
+  reviews: Review[];
+  summary: ReviewsSummary;
 };
