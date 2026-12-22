@@ -102,12 +102,11 @@ missing, runtime throw if one slips through anyway.
 via `phoneRegex` + `isSupportedMobileOperator`); the optional variant treats an empty string as
 `undefined`.
 
-### `storageGet(key)` / `storageSet(key, value)` — `storage.ts`
+### `storageGet(key)` — `storage.ts`
 
-Safe `localStorage` wrappers, swallow errors silently (private browsing, quota exceeded). Only
-used for theme preference now — locale moved to a cookie, see
-[i18n](architecture.md#i18n) and the note in [website.md § Theme system](website.md#theme-system)
-about why the two are handled differently.
+Safe `localStorage` read, swallows errors silently (private browsing, quota exceeded). Only
+used to migrate the old theme choice to its cookie — see
+[website.md § Theme system](website.md#theme-system).
 
 ### `phone.ts`
 
@@ -160,7 +159,8 @@ come along):
 | `emailRegex` | RegExp | Email validation pattern |
 | `phoneRegex` | RegExp | Ukrainian phone format validation (`+380XXXXXXXXX`) |
 | `LANG_STORAGE_KEY` | string | **Cookie** name for language preference (not localStorage — see [i18n](architecture.md#i18n)) |
-| `THEME_STORAGE_KEY` | string | localStorage key for theme preference |
+| `THEME_STORAGE_KEY` | string | **Cookie** name for theme preference |
+| `SYSTEM_THEME_COOKIE_NAME` | string | **Cookie** name for the device theme seen on the last visit |
 
 ---
 

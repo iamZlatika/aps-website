@@ -1,9 +1,7 @@
 import { useTranslations } from "next-intl";
 
-import {
-  useWebsiteTheme,
-  WEBSITE_THEMES,
-} from "@/widgets/site-shell/websiteTheme";
+import { WEBSITE_THEMES } from "@/widgets/site-shell/lib/themeState";
+import { useWebsiteTheme } from "@/widgets/site-shell/websiteTheme";
 import { cn } from "@/shared/lib/utils";
 
 const MoonIcon = (

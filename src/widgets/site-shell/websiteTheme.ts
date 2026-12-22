@@ -1,13 +1,9 @@
 import { createContext, useContext } from "react";
 
-export const WEBSITE_THEMES = {
-  DARK: "dark",
-  LIGHT: "light",
-  SYSTEM: "system",
-} as const;
-
-export type WebsiteTheme = (typeof WEBSITE_THEMES)[keyof typeof WEBSITE_THEMES];
-export type WebsiteThemeResolved = "dark" | "light";
+import {
+  type WebsiteTheme,
+  type WebsiteThemeResolved,
+} from "@/widgets/site-shell/lib/themeState";
 
 export type WebsiteThemeContextValue = {
   theme: WebsiteTheme;

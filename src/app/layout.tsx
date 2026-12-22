@@ -1,14 +1,21 @@
 import "./globals.css";
 
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { Providers } from "@/app/providers";
+import { CUSTOMER_AUTH_COOKIE_NAME } from "@/features/auth/lib/authService";
 import { locationsServerApi } from "@/features/locations/api/server";
+import {
+  SYSTEM_THEME_COOKIE_NAME,
+  THEME_STORAGE_KEY,
+} from "@/shared/lib/constants";
 import { buildOrganizationJsonLd } from "@/shared/lib/jsonLd";
 import { serializeJsonLd } from "@/shared/lib/serializeJsonLd";
+import { buildThemeState } from "@/widgets/site-shell/lib/themeState";
 import { WebsiteLayout } from "@/widgets/site-shell/WebsiteLayout";
 
 export const metadata: Metadata = {
@@ -37,11 +44,16 @@ interface RootLayoutProps {
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  const [locale, messages, locations] = await Promise.all([
+  const [locale, messages, locations, cookieStore] = await Promise.all([
     getLocale(),
     getMessages(),
     locationsServerApi.getLocationsInfo(),
+    cookies(),
   ]);
+  const initialTheme = buildThemeState(
+    cookieStore.get(THEME_STORAGE_KEY)?.value,
+    cookieStore.get(SYSTEM_THEME_COOKIE_NAME)?.value,
+  );
 
   return (
     <html lang={locale} className="h-full antialiased">
@@ -54,7 +66,13 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
-            <WebsiteLayout locations={locations}>{children}</WebsiteLayout>
+            <WebsiteLayout
+              locations={locations}
+              initialTheme={initialTheme}
+              hasSession={cookieStore.has(CUSTOMER_AUTH_COOKIE_NAME)}
+            >
+              {children}
+            </WebsiteLayout>
           </Providers>
         </NextIntlClientProvider>
       </body>

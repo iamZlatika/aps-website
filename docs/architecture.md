@@ -131,7 +131,8 @@ fetches (or receives) the data, the client half never calls a data hook itself.
 initializer or directly during render — that code path also runs during the server prerender,
 where those globals don't exist, which produces a hydration mismatch (React logs it and gives
 up patching the DOM). Start state at whatever value the server would produce, correct it in a
-`useEffect` right after mount. `useWebsiteThemeManager.ts` is the reference example — and the
+`useEffect` right after mount — or better, read a cookie in a Server Component and pass the value
+down, so nothing jumps. `useWebsiteThemeManager.ts` is the reference example — and the
 bug it fixes actually shipped once (theme read from `localStorage` in the initializer) before
 being caught via a real hydration-mismatch report from the browser console, not from code
 review — worth reading the fix commit if you're touching similar code.
