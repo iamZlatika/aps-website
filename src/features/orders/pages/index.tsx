@@ -12,7 +12,7 @@ import { OrderDeviceInfo } from "@/features/orders/pages/components/OrderDeviceI
 import { OrderDocumentsList } from "@/features/orders/pages/components/OrderDocumentsList";
 import { OrderLineItemsCard } from "@/features/orders/pages/components/OrderLineItemsCard";
 import { OrderPaymentsCard } from "@/features/orders/pages/components/OrderPaymentsCard";
-import { OrderReviewNote } from "@/features/orders/pages/components/OrderReviewNote";
+import { OrderReviewAction } from "@/features/orders/pages/components/OrderReviewAction";
 import { QueryPageGuard } from "@/shared/components/errors/QueryPageGuard";
 import { StatusBadge } from "@/shared/components/ui/StatusBadge";
 import { WebsiteLoader } from "@/widgets/site-shell/Loader";
@@ -84,8 +84,6 @@ const OrderDetailPageContent = ({ orderId }: OrderDetailPageContentProps) => {
                   items={order.products}
                   emptyText={t("cabinet.productsEmpty")}
                 />
-
-                <OrderReviewNote order={order} />
               </div>
 
               <div className="flex min-w-0 flex-col gap-[18px]">
@@ -93,6 +91,8 @@ const OrderDetailPageContent = ({ orderId }: OrderDetailPageContentProps) => {
                   orderId={order.id}
                   documents={order.documents}
                 />
+
+                <OrderReviewAction order={order} />
 
                 <OrderPaymentsCard
                   payments={order.payments}
