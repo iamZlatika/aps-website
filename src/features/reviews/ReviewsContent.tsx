@@ -39,7 +39,7 @@ export const ReviewsContent = ({
   );
   const activeReviews = activeEntry?.reviews ?? [];
   const reviewCounts = new Map(
-    allReviews.map((entry) => [entry.locationId, entry.summary.count]),
+    allReviews.map((entry) => [entry.locationId, entry.pagination.total]),
   );
   const activeAddress = localize(
     activeLocation.addressRu,
@@ -52,6 +52,7 @@ export const ReviewsContent = ({
         <ReviewsAside
           activeLocation={activeLocation}
           summary={activeEntry.summary}
+          total={activeEntry.pagination.total}
         />
       )}
       <div className="min-w-0">

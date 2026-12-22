@@ -32,6 +32,7 @@ export type ReviewsSummary = {
 export type ReviewsPagination = {
   page: number;
   lastPage: number;
+  total: number;
 };
 
 export type ReviewsResult = {

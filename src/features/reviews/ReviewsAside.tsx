@@ -17,16 +17,19 @@ const LEAVE_REVIEW_HREF = `${WEBSITE_ROUTES.reviews}/new`;
 interface ReviewsAsideProps {
   activeLocation: Location;
   summary: ReviewsSummary;
+  total: number;
 }
 
 export const ReviewsAside = ({
   activeLocation,
   summary,
+  total,
 }: ReviewsAsideProps) => {
   const t = useTranslations();
   const localize = useLocalize();
   const { average, count, distribution } = summary;
-  const hasReviews = count > 0;
+  const hasScore = count > 0;
+  const isEmpty = total === 0;
   const googleReviewsUrl = buildGoogleReviewsUrl(activeLocation.googlePlaceId);
   const googleWriteUrl = buildGoogleWriteReviewUrl(
     activeLocation.googlePlaceId,
@@ -41,7 +44,7 @@ export const ReviewsAside = ({
       </h1>
 
       <div className="flex flex-col gap-4 rounded-[18px] border border-ws-line bg-[rgba(255,255,255,0.02)] p-6">
-        {hasReviews ? (
+        {hasScore ? (
           <>
             <div className="flex items-center gap-4">
               <div className="text-[44px] font-semibold leading-none tracking-tight text-ws-ink">
@@ -98,12 +101,14 @@ export const ReviewsAside = ({
             </div>
           </>
         ) : (
-          <div className="text-sm leading-relaxed text-ws-ink-soft">
-            <b className="mb-1 block text-[15px] font-semibold text-ws-ink">
-              {t("reviews.firstTitle")}
-            </b>
-            {t("reviews.firstText", { address })}
-          </div>
+          isEmpty && (
+            <div className="text-sm leading-relaxed text-ws-ink-soft">
+              <b className="mb-1 block text-[15px] font-semibold text-ws-ink">
+                {t("reviews.firstTitle")}
+              </b>
+              {t("reviews.firstText", { address })}
+            </div>
+          )
         )}
 
         <Link

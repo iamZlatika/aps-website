@@ -52,6 +52,7 @@ export function mapReviewsResponseDto(dto: ReviewsResponseDto): ReviewsResult {
     pagination: {
       page: dto.meta.current_page,
       lastPage: dto.meta.last_page,
+      total: dto.meta.total,
     },
     summary: mapReviewsSummaryDtoToSummary(dto.summary),
   };
