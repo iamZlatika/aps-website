@@ -725,3 +725,14 @@
 .website.light .ws-review-tabs {
   background: rgba(0, 0, 0, 0.025);
 }
+
+/* Browser autofill paints its own opaque background over the field, and it
+   can't be overridden by colour. Clip it to the text, so the field keeps its
+   own background and rounded corners. */
+.website :is(input, textarea, select):-webkit-autofill,
+.website :is(input, textarea, select):autofill {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: var(--ws-ink);
+  caret-color: var(--ws-ink);
+}
