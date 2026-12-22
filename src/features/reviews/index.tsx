@@ -8,6 +8,7 @@ import {
   parsePositiveInt,
 } from "@/features/reviews/lib/reviewsHref";
 import { ReviewsContent } from "@/features/reviews/ReviewsContent";
+import { serializeJsonLd } from "@/shared/lib/serializeJsonLd";
 
 export type ReviewsSearchParams = {
   branch?: string;
@@ -63,7 +64,7 @@ const ReviewsPage = async ({ searchParams }: ReviewsPageProps) => {
         {reviewsJsonLd && (
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd) }}
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(reviewsJsonLd) }}
           />
         )}
         <ReviewsContent

@@ -42,4 +42,6 @@ export const useSubmitReview = (
 ) =>
   useMutation<void, Error, ReviewFormValues>({
     mutationFn: (values) => reviewsWriteApi.submit(source, values, options),
+    // ReviewForm shows its own translated message for every failure.
+    meta: { silent: true },
   });

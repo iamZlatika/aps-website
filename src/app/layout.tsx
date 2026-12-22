@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { Providers } from "@/app/providers";
 import { locationsServerApi } from "@/features/locations/api/server";
 import { buildOrganizationJsonLd } from "@/shared/lib/jsonLd";
+import { serializeJsonLd } from "@/shared/lib/serializeJsonLd";
 import { WebsiteLayout } from "@/widgets/site-shell/WebsiteLayout";
 
 export const metadata: Metadata = {
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(buildOrganizationJsonLd()),
+            __html: serializeJsonLd(buildOrganizationJsonLd()),
           }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>
