@@ -73,7 +73,13 @@ const ReviewsNewPage = ({
   const [chosen, setChosen] = useState<Chosen>(null);
   const [lookup, setLookup] = useState<LookupFormValues | null>(null);
   const [thanks, setThanks] = useState<ThanksKind | null>(null);
+  const [reviewLocationId, setReviewLocationId] = useState<number | null>(null);
   const [preselectDismissed, setPreselectDismissed] = useState(false);
+
+  const finish = (kind: ThanksKind, locationId: number | null = null) => {
+    setReviewLocationId(locationId);
+    setThanks(kind);
+  };
 
   const reset = (next: ViewMode) => {
     setChosen(null);
@@ -163,7 +169,9 @@ const ReviewsNewPage = ({
   const renderContent = () => {
     switch (resolved.kind) {
       case "thanks":
-        return <ReviewThanks kind={resolved.thanks} />;
+        return (
+          <ReviewThanks kind={resolved.thanks} locationId={reviewLocationId} />
+        );
 
       case "token-loading":
         return loader(t("loading"));
@@ -186,7 +194,7 @@ const ReviewsNewPage = ({
               ]),
               issue: order.issueType,
             }}
-            onSubmitted={setThanks}
+            onSubmitted={finish}
           />
         );
       }
@@ -199,7 +207,7 @@ const ReviewsNewPage = ({
               ...draft,
               locationId: draft?.locationId ?? preselectedLocationId,
             }}
-            onSubmitted={setThanks}
+            onSubmitted={finish}
             footer={streetFooter}
           />
         );
@@ -210,7 +218,7 @@ const ReviewsNewPage = ({
             source={(activeChoice as ActiveChoice).source}
             summary={activeChoice as ActiveChoice}
             defaultValues={draft ?? undefined}
-            onSubmitted={setThanks}
+            onSubmitted={finish}
             onPairMismatch={(values) => {
               setDraft(values);
               reset("lookup");

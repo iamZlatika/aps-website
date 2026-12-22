@@ -31,7 +31,7 @@ interface ReviewFormProps {
   footer?: ReactNode;
   askLocation?: boolean;
   defaultValues?: Partial<ReviewFormInput>;
-  onSubmitted: (kind: ThanksKind) => void;
+  onSubmitted: (kind: ThanksKind, locationId?: number | null) => void;
   onPairMismatch?: (values: ReviewFormValues) => void;
 }
 
@@ -111,13 +111,16 @@ export const ReviewForm = ({
   const onSubmit = (values: ReviewFormValues) => {
     if (mutation.isPending) return;
     mutation.mutate(values, {
-      onSuccess: () => {
+      onSuccess: (locationId) => {
         if (source.kind === "cabinet") {
           void queryClient.invalidateQueries({
             queryKey: queryKeys.customer.all,
           });
         }
-        onSubmitted(source.kind === "street" ? "pending" : "published");
+        onSubmitted(
+          source.kind === "street" ? "pending" : "published",
+          locationId,
+        );
       },
       onError: (error, variables) => onError(error, variables),
     });

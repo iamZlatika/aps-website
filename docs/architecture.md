@@ -240,10 +240,12 @@ correct reset for "the session just got invalidated" anyway.
 ### Server fetch client (`shared/api/server.ts`)
 
 ```ts
-export async function getServer<T>(path: string, options?: { revalidate?: number | false }): Promise<T>
+export async function getServer<T>(path: string, options?: { revalidate?: number | false; tags?: string[] }): Promise<T>
 ```
 
 Thin wrapper over `fetch` with Next's `next: { revalidate }` caching (defaults to 1 hour).
+`tags` let a Server Action drop the cache early: `features/reviews/new/api/actions.ts` does it after
+a review is published, so its author sees it at once.
 No auth header — every `server.ts` function is for public, unauthenticated endpoints only.
 
 ### Shared HTTP methods (`shared/api/api.ts`)

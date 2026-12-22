@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { customerOrdersApi } from "@/features/orders/api";
 import { type OrderListItem } from "@/features/orders/types";
+import { refreshPublishedReviews } from "@/features/reviews/new/api/actions";
 import { reviewsWriteApi } from "@/features/reviews/new/api/client";
 import {
   type ReviewFormValues,
@@ -40,8 +41,18 @@ export const useSubmitReview = (
   source: ReviewSource,
   options?: ReviewPayloadOptions,
 ) =>
-  useMutation<void, Error, ReviewFormValues>({
-    mutationFn: (values) => reviewsWriteApi.submit(source, values, options),
+  useMutation<number | null, Error, ReviewFormValues>({
+    /** Resolves to the branch where the review can be seen, if known. */
+    mutationFn: async (values) => {
+      await reviewsWriteApi.submit(source, values, options);
+      // A review without an order waits for moderation, nothing to refresh yet.
+      if (source.kind === "street") return values.locationId;
+      const { authorName, rating, text } = values;
+      // The review is already saved: a failed refresh must not look like an error.
+      return refreshPublishedReviews({ authorName, rating, text }).catch(
+        () => null,
+      );
+    },
     // ReviewForm shows its own translated message for every failure.
     meta: { silent: true },
   });

@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { buildReviewsHref } from "@/features/reviews/lib/reviewsHref";
 import { WEBSITE_ROUTES } from "@/widgets/site-shell/routes";
 
 export type ThanksKind = "published" | "pending" | "already";
 
 interface ReviewThanksProps {
   kind: ThanksKind;
+  /** The branch of the review, so the link opens the right tab. */
+  locationId?: number | null;
 }
 
-export const ReviewThanks = ({ kind }: ReviewThanksProps) => {
+export const ReviewThanks = ({ kind, locationId }: ReviewThanksProps) => {
   const t = useTranslations("reviewForm.thanks");
 
   const title =
@@ -33,7 +36,9 @@ export const ReviewThanks = ({ kind }: ReviewThanksProps) => {
       <h2 className="text-[20px] font-semibold text-ws-ink">{title}</h2>
       <p className="text-sm leading-relaxed text-ws-ink-soft">{text}</p>
       <Link
-        href={WEBSITE_ROUTES.reviews}
+        href={
+          locationId ? buildReviewsHref(locationId) : WEBSITE_ROUTES.reviews
+        }
         className="ws-btn ws-btn-primary mt-2 w-fit justify-center"
       >
         {t("toReviews")}

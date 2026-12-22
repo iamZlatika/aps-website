@@ -1,5 +1,6 @@
 type FetchOptions = {
   revalidate?: number | false;
+  tags?: string[];
 };
 
 const SERVER_FETCH_TIMEOUT_MS = 15_000;
@@ -14,7 +15,7 @@ export async function getServer<T = unknown>(
   try {
     res = await fetch(url, {
       headers: { Accept: "application/json" },
-      next: { revalidate: options?.revalidate ?? 3600 },
+      next: { revalidate: options?.revalidate ?? 3600, tags: options?.tags },
       signal: AbortSignal.timeout(SERVER_FETCH_TIMEOUT_MS),
     });
   } catch (error) {
