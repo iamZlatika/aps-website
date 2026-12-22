@@ -14,7 +14,7 @@ const base: ViewState = {
   hasActiveChoice: false,
   isAuthenticated: false,
   cabinetLoading: false,
-  cabinetCount: 0,
+  cabinetFailed: false,
   awaitingDeepLink: false,
 };
 
@@ -58,17 +58,15 @@ describe("resolveView", () => {
     expect(view({ mode: "lookup", hasActiveChoice: true })).toBe("choice-form");
   });
 
-  it("offers the cabinet picker to a signed-in customer with reviewable orders", () => {
-    expect(view({ isAuthenticated: true, cabinetCount: 2 })).toBe(
+  it("keeps a signed-in customer in the cabinet picker, never in the lookup", () => {
+    expect(view({ isAuthenticated: true })).toBe("cabinet-picker");
+    expect(view({ isAuthenticated: true, mode: "lookup" })).toBe(
       "cabinet-picker",
     );
   });
 
-  it("skips the cabinet picker in lookup mode and without orders", () => {
-    expect(
-      view({ isAuthenticated: true, cabinetCount: 2, mode: "lookup" }),
-    ).toBe("lookup");
-    expect(view({ isAuthenticated: true, cabinetCount: 0 })).toBe("lookup");
+  it("falls back to the lookup form when the cabinet orders fail to load", () => {
+    expect(view({ isAuthenticated: true, cabinetFailed: true })).toBe("lookup");
   });
 
   it("shows the loader while the cabinet orders load", () => {

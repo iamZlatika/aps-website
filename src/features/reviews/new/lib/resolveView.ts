@@ -11,7 +11,8 @@ export type ViewState = {
   hasActiveChoice: boolean;
   isAuthenticated: boolean;
   cabinetLoading: boolean;
-  cabinetCount: number;
+  /** The orders could not be loaded, e.g. the email is not confirmed yet. */
+  cabinetFailed: boolean;
   awaitingDeepLink: boolean;
 };
 
@@ -42,13 +43,12 @@ export function resolveView(state: ViewState): ResolvedView {
   if (state.hasActiveChoice) return { kind: "choice-form" };
   if (state.awaitingDeepLink) return { kind: "cabinet-loading" };
 
-  const inCabinetEntry =
-    state.mode === "entry" && !state.hasToken && state.isAuthenticated;
-  if (inCabinetEntry && state.cabinetCount > 0) {
-    return { kind: "cabinet-picker" };
-  }
-  if (inCabinetEntry && state.cabinetLoading) {
-    return { kind: "cabinet-loading" };
+  // A signed-in customer already has all their orders in the cabinet, so the
+  // search by number and phone is only a fallback for when they fail to load.
+  if (state.isAuthenticated && !state.hasToken && !state.cabinetFailed) {
+    return {
+      kind: state.cabinetLoading ? "cabinet-loading" : "cabinet-picker",
+    };
   }
 
   return { kind: "lookup" };

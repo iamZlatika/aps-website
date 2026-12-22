@@ -16,9 +16,13 @@ export const CabinetOrderPicker = ({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-[20px] font-semibold text-ws-ink">{t("title")}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-ws-ink-soft">
-          {t("text")}
+        {orders.length > 0 && (
+          <h2 className="mb-2 text-[20px] font-semibold text-ws-ink">
+            {t("title")}
+          </h2>
+        )}
+        <p className=" text-sm leading-relaxed text-ws-ink-soft">
+          {t(orders.length > 0 ? "text" : "empty")}
         </p>
       </div>
       <ul className="flex flex-col gap-3">

@@ -1,9 +1,11 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { CUSTOMER_ACCOUNT_LINKS } from "@/features/account/navigation";
 import { useCustomerAuth } from "@/features/auth/hooks/useCustomerAuth";
 import { type OrderListItem } from "@/features/orders/types";
 import { CabinetOrderPicker } from "@/features/reviews/new/CabinetOrderPicker";
@@ -41,6 +43,11 @@ type ActiveChoice = NonNullable<Chosen>;
 
 const linkClass =
   "text-left text-[13.5px] text-ws-ink-soft underline underline-offset-2 hover:text-ws-ink";
+
+const backLinkClass = cn(
+  linkClass,
+  "inline-flex items-center gap-1.5 self-start",
+);
 
 const joinDevice = (parts: string[]) => parts.filter(Boolean).join(" ");
 
@@ -107,16 +114,34 @@ const ReviewsNewPage = ({
     </div>
   );
 
+  const backIcon = (
+    <ChevronLeft className="size-[15px] shrink-0" aria-hidden="true" />
+  );
+
+  const hasReviewableOrders = (cabinetQuery.data?.length ?? 0) > 0;
+
   const backTo = (next: ViewMode, label: string) => (
-    <button
-      type="button"
-      className={cn(linkClass, "inline-flex items-center gap-1.5 self-start")}
-      onClick={() => reset(next)}
-    >
-      <ChevronLeft className="size-[15px] shrink-0" aria-hidden="true" />
+    <button type="button" className={backLinkClass} onClick={() => reset(next)}>
+      {backIcon}
       {label}
     </button>
   );
+
+  // Came straight from an order in the cabinet: "back" is the orders list.
+  const choiceFooter =
+    chosen === null ? (
+      <Link href={CUSTOMER_ACCOUNT_LINKS.root()} className={backLinkClass}>
+        {backIcon}
+        {t("change.toCabinet")}
+      </Link>
+    ) : (
+      backTo("entry", t("change.toOrder"))
+    );
+
+  const streetFooter =
+    isAuthenticated && !cabinetQuery.isError
+      ? hasReviewableOrders && backTo("entry", t("change.toOrders"))
+      : backTo("lookup", t("change.toLookup"));
 
   const resolved = resolveView({
     thanks,
@@ -131,7 +156,7 @@ const ReviewsNewPage = ({
     hasActiveChoice: activeChoice !== null,
     isAuthenticated,
     cabinetLoading: cabinetQuery.isLoading,
-    cabinetCount: cabinetQuery.data?.length ?? 0,
+    cabinetFailed: cabinetQuery.isError,
     awaitingDeepLink,
   });
 
@@ -175,7 +200,7 @@ const ReviewsNewPage = ({
               locationId: draft?.locationId ?? preselectedLocationId,
             }}
             onSubmitted={setThanks}
-            footer={backTo("lookup", t("change.toLookup"))}
+            footer={streetFooter}
           />
         );
 
@@ -190,7 +215,7 @@ const ReviewsNewPage = ({
               setDraft(values);
               reset("lookup");
             }}
-            footer={backTo("entry", t("change.toOrder"))}
+            footer={choiceFooter}
           />
         );
 
@@ -201,13 +226,6 @@ const ReviewsNewPage = ({
               orders={cabinetQuery.data ?? []}
               onPick={pickCabinetOrder}
             />
-            <button
-              type="button"
-              className={linkClass}
-              onClick={() => setView("lookup")}
-            >
-              {t("cabinet.other")}
-            </button>
             <button
               type="button"
               className={linkClass}
@@ -229,11 +247,6 @@ const ReviewsNewPage = ({
                 {t("lookup.tokenInvalid")}
               </p>
             )}
-            {isAuthenticated &&
-              !orderToken &&
-              cabinetQuery.data?.length === 0 && (
-                <p className="text-sm text-ws-ink-soft">{t("cabinet.empty")}</p>
-              )}
             <OrderLookupForm
               defaultValues={lookup ?? undefined}
               onSubmit={(values) => {
