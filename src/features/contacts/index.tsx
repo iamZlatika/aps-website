@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { OfficeCard } from "@/features/contacts/OfficeCard";
 import { locationsServerApi } from "@/features/locations/api/server";
 import { buildLocalBusinessJsonLd } from "@/features/locations/lib/jsonLd";
+import { serializeJsonLd } from "@/shared/lib/serializeJsonLd";
 import { USER_LANGUAGES } from "@/shared/types";
 
 export const ContactsPage = async () => {
@@ -29,7 +30,7 @@ export const ContactsPage = async () => {
           <script
             key={index}
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
           />
         ))}
 

@@ -372,7 +372,7 @@ category nav) use `top: var(--ws-header-height)`.
 
 ## Theme system
 
-`light` / `dark` / `system`, defined in `websiteTheme.ts` as `WEBSITE_THEMES`. Read/change via:
+`light` / `dark` / `system`, defined in `lib/themeState.ts` as `WEBSITE_THEMES`. Read/change via:
 
 ```ts
 import { useWebsiteTheme } from "@/widgets/site-shell/websiteTheme";
@@ -381,12 +381,11 @@ const { theme, resolvedTheme, setTheme } = useWebsiteTheme();
 
 `resolvedTheme` is always `"light"` or `"dark"` — safe for conditional rendering.
 
-Persisted to `localStorage` via `THEME_STORAGE_KEY` — **this is intentionally different from
-locale**, which moved to a cookie. Theme has no SSR requirement (no server-rendered visual
-depends on knowing the theme ahead of time the way metadata/content needs the locale), so
-`useWebsiteThemeManager` just starts from a safe default and corrects itself client-side after
-mount — see [architecture.md](architecture.md#server-vs-client-components) for the exact
-mechanism and why this matters for hydration.
+Persisted in cookies, like the locale: `THEME_STORAGE_KEY` holds the choice and
+`SYSTEM_THEME_COOKIE_NAME` the device theme seen on the last visit. The root layout reads both
+and passes `initialTheme` to `WebsiteLayout`, so the server HTML already has the right colours.
+Only a first visit from a dark device is corrected after mount (the server can't see the device
+theme). A choice saved in `localStorage` by older versions is moved to the cookie once.
 
 ---
 

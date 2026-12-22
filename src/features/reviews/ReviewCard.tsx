@@ -1,5 +1,7 @@
-import { GoogleSpinnerIcon } from "@/features/reviews/GoogleSpinnerIcon";
+import { useTranslations } from "next-intl";
+
 import { getAvatarColor } from "@/features/reviews/lib/service";
+import { ReviewReplyBlock } from "@/features/reviews/ReviewReplyBlock";
 import { type Review } from "@/features/reviews/types";
 import { getInitial } from "@/shared/lib/format";
 import { formatDate } from "@/shared/lib/utils";
@@ -9,9 +11,20 @@ interface ReviewCardProps {
 }
 
 export const ReviewCard = ({ review }: ReviewCardProps) => {
+  const t = useTranslations();
   const color = getAvatarColor(review.authorName);
   const initial = getInitial(review.authorName);
   const date = formatDate(review.publishedAt);
+  const deviceLine = review.device
+    ? [
+        [review.device.manufacturer, review.device.deviceModel]
+          .filter(Boolean)
+          .join(" "),
+        review.device.issueType,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
 
   return (
     <article className="mb-[18px] break-inside-avoid rounded-[16px] border border-ws-line bg-[rgba(255,255,255,0.022)] p-5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-ws-ink-mute">
@@ -31,10 +44,9 @@ export const ReviewCard = ({ review }: ReviewCardProps) => {
             {date ?? "—"}
           </div>
         </div>
-        <GoogleSpinnerIcon
-          className="h-[18px] w-[18px] flex-shrink-0 opacity-85"
-          strokeWidth={6}
-        />
+        <span className="flex-shrink-0 rounded-full border border-ws-line px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] text-ws-ink-soft">
+          {t(`reviews.badge.${review.authorBadge}`)}
+        </span>
       </div>
       <div
         className="mb-2.5 flex gap-[2px] text-sm"
@@ -53,7 +65,13 @@ export const ReviewCard = ({ review }: ReviewCardProps) => {
           </span>
         ))}
       </div>
-      <p className="text-sm leading-[1.6] text-ws-ink-soft">{review.text}</p>
+      <p className="whitespace-pre-line break-words text-sm leading-[1.6] text-ws-ink-soft">
+        {review.text}
+      </p>
+      {deviceLine && (
+        <p className="mt-3 text-[12.5px] text-ws-ink-mute">{deviceLine}</p>
+      )}
+      {review.reply && <ReviewReplyBlock reply={review.reply} />}
     </article>
   );
 };

@@ -1,3 +1,5 @@
+import { type LocationReviews } from "@/features/reviews/types";
+
 const AVATAR_COLORS = [
   "#ee7a3a",
   "#5db86f",
@@ -13,20 +15,15 @@ export function getAvatarColor(name: string): string {
   return AVATAR_COLORS[code % AVATAR_COLORS.length];
 }
 
-export type ReviewStats = {
-  avg: number;
-  dist: Array<{ star: number; pct: number }>;
-};
-
-export function computeReviewStats(ratings: number[]): ReviewStats {
-  const total = ratings.length;
-  if (total === 0)
-    return { avg: 0, dist: [5, 4, 3, 2, 1].map((star) => ({ star, pct: 0 })) };
-  const sum = ratings.reduce((s, r) => s + r, 0);
-  const avg = sum / total;
-  const dist = [5, 4, 3, 2, 1].map((star) => ({
-    star,
-    pct: Math.round((ratings.filter((r) => r === star).length / total) * 100),
-  }));
-  return { avg, dist };
+// A branch that failed to load is left out, so the others still render.
+// When every branch failed there is nothing to show: rethrow for error.tsx.
+export function collectLoadedReviews(
+  results: PromiseSettledResult<LocationReviews>[],
+): LocationReviews[] {
+  const loaded = results.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
+  const failed = results.find((result) => result.status === "rejected");
+  if (loaded.length === 0 && failed) throw failed.reason;
+  return loaded;
 }

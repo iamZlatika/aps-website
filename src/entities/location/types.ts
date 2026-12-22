@@ -17,6 +17,7 @@ export type Location = {
   addressUa: string;
   phone: string;
   reviewUrl: string | null;
+  googlePlaceId: string | null;
   schedule: Schedule;
   scheduleDisplay: string;
 };

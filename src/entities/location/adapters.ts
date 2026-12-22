@@ -16,6 +16,7 @@ export function mapLocationDtoToLocation(dto: LocationDto): Location {
     addressUa: dto.address_ua,
     phone: dto.phone,
     reviewUrl: dto.review_url,
+    googlePlaceId: dto.google_place_id,
     schedule: dto.schedule,
     scheduleDisplay: dto.schedule_display,
   };

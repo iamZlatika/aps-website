@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { useContext, useSyncExternalStore } from "react";
 
+import { HasSessionContext } from "@/features/auth/context";
 import { customerAuthService } from "@/features/auth/lib/authService";
 
 type UseCustomerAuthReturn = {
@@ -7,16 +8,15 @@ type UseCustomerAuthReturn = {
 };
 
 const getIsAuthenticated = (): boolean => !!customerAuthService.getToken();
-// The cookie isn't readable during the server render pass of a Client
-// Component, so the server snapshot is always "logged out" — corrected
-// on the client right after hydration via getIsAuthenticated.
-const getServerSnapshot = (): boolean => false;
 
 export const useCustomerAuth = (): UseCustomerAuthReturn => {
+  // A Client Component can't read the cookie during the server render, so the
+  // root layout reads it and passes the answer down.
+  const hasSession = useContext(HasSessionContext);
   const isAuthenticated = useSyncExternalStore(
     customerAuthService.subscribe,
     getIsAuthenticated,
-    getServerSnapshot,
+    () => hasSession,
   );
 
   return { isAuthenticated };

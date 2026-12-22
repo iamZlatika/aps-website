@@ -28,6 +28,7 @@ export const LocationDtoSchema = z.object({
   address_ua: z.string(),
   phone: z.string(),
   review_url: z.string().nullable(),
+  google_place_id: z.string().nullable().default(null),
   schedule: LocationScheduleDtoSchema,
   schedule_display: z.string(),
 });
