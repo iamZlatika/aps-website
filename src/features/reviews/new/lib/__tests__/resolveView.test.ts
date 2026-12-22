@@ -58,11 +58,12 @@ describe("resolveView", () => {
     expect(view({ mode: "lookup", hasActiveChoice: true })).toBe("choice-form");
   });
 
-  it("keeps a signed-in customer in the cabinet picker, never in the lookup", () => {
+  it("starts a signed-in customer in the cabinet picker", () => {
     expect(view({ isAuthenticated: true })).toBe("cabinet-picker");
-    expect(view({ isAuthenticated: true, mode: "lookup" })).toBe(
-      "cabinet-picker",
-    );
+  });
+
+  it("lets a signed-in customer look up an order on another phone", () => {
+    expect(view({ isAuthenticated: true, mode: "lookup" })).toBe("lookup");
   });
 
   it("falls back to the lookup form when the cabinet orders fail to load", () => {

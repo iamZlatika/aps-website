@@ -118,6 +118,7 @@ const ReviewsNewPage = ({
     <ChevronLeft className="size-[15px] shrink-0" aria-hidden="true" />
   );
 
+  const hasCabinet = isAuthenticated && !orderToken && !cabinetQuery.isError;
   const hasReviewableOrders = (cabinetQuery.data?.length ?? 0) > 0;
 
   const backTo = (next: ViewMode, label: string) => (
@@ -138,10 +139,9 @@ const ReviewsNewPage = ({
       backTo("entry", t("change.toOrder"))
     );
 
-  const streetFooter =
-    isAuthenticated && !cabinetQuery.isError
-      ? hasReviewableOrders && backTo("entry", t("change.toOrders"))
-      : backTo("lookup", t("change.toLookup"));
+  const streetFooter = hasCabinet
+    ? hasReviewableOrders && backTo("entry", t("change.toOrders"))
+    : backTo("lookup", t("change.toLookup"));
 
   const resolved = resolveView({
     thanks,
@@ -229,6 +229,13 @@ const ReviewsNewPage = ({
             <button
               type="button"
               className={linkClass}
+              onClick={() => setView("lookup")}
+            >
+              {t("cabinet.otherPhone")}
+            </button>
+            <button
+              type="button"
+              className={linkClass}
               onClick={() => setView("street")}
             >
               {t("cabinet.aboutService")}
@@ -262,13 +269,17 @@ const ReviewsNewPage = ({
                 });
               }}
             />
-            <button
-              type="button"
-              className={linkClass}
-              onClick={() => setView("street")}
-            >
-              {t("lookup.aboutService")}
-            </button>
+            {hasCabinet ? (
+              backTo("entry", t("change.toMyOrders"))
+            ) : (
+              <button
+                type="button"
+                className={linkClass}
+                onClick={() => setView("street")}
+              >
+                {t("lookup.aboutService")}
+              </button>
+            )}
           </div>
         );
     }

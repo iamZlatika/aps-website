@@ -43,9 +43,11 @@ export function resolveView(state: ViewState): ResolvedView {
   if (state.hasActiveChoice) return { kind: "choice-form" };
   if (state.awaitingDeepLink) return { kind: "cabinet-loading" };
 
-  // A signed-in customer already has all their orders in the cabinet, so the
-  // search by number and phone is only a fallback for when they fail to load.
-  if (state.isAuthenticated && !state.hasToken && !state.cabinetFailed) {
+  // A signed-in customer starts from their own orders; the search by number and
+  // phone is for an order on someone else's phone, or if the orders fail to load.
+  const startsFromCabinet =
+    state.isAuthenticated && !state.hasToken && !state.cabinetFailed;
+  if (startsFromCabinet && state.mode === "entry") {
     return {
       kind: state.cabinetLoading ? "cabinet-loading" : "cabinet-picker",
     };
