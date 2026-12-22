@@ -402,6 +402,8 @@
     "orderDeviceLabel": "Пристрій",
     "backToOrdersList": "До списку замовлень",
     "orderUrgent": "Термінове",
+    "reviewLeave": "Залишити відгук про це замовлення",
+    "reviewLeft": "Відгук залишено",
     "deviceInfoTitle": "Інформація про пристрій",
     "specDeviceType": "Тип пристрою",
     "specManufacturer": "Виробник",

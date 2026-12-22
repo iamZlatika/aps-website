@@ -402,6 +402,8 @@
     "orderDeviceLabel": "Устройство",
     "backToOrdersList": "К списку заказов",
     "orderUrgent": "Срочный",
+    "reviewLeave": "Оставить отзыв об этом заказе",
+    "reviewLeft": "Отзыв оставлен",
     "deviceInfoTitle": "Информация об устройстве",
     "specDeviceType": "Тип устройства",
     "specManufacturer": "Производитель",
