@@ -228,11 +228,22 @@
     "eyebrow": "Відгуки",
     "heading": "Нас",
     "headingBold": "рекомендують.",
-    "scoreLabel": "Оцінка у Google",
+    "scoreLabel": "Оцінка клієнтів",
     "reviewsCount": "{count} відгуків",
     "leaveReview": "Залишити відгук",
-    "branchNote": "Останні відгуки з Google для відділення на",
-    "empty": "Для цього відділення поки немає відгуків"
+    "branchNote": "Відгуки клієнтів про відділення на",
+    "empty": "Для цього відділення поки немає відгуків",
+    "badge": {
+      "regular_customer": "Постійний клієнт",
+      "customer": "Клієнт APS",
+      "visitor": "Відвідувач"
+    },
+    "replySignature": "Відповідь APS Service",
+    "firstTitle": "Будьте першим, хто залишить відгук",
+    "firstText": "Для відділення на {address} ще немає відгуків. Розкажіть, як усе пройшло, — ваша думка допоможе іншим обрати майстра.",
+    "googleTitle": "Також у Google",
+    "googleView": "Дивитися відгуки",
+    "googleWrite": "Залишити відгук у Google"
   },
   "works": {
     "eyebrow": "Наші роботи",

@@ -5,6 +5,8 @@ import { type ReviewsResult } from "@/features/reviews/types";
 import { parseDto } from "@/shared/api/parseDto";
 import { getServer } from "@/shared/api/server";
 
+export const REVIEWS_REVALIDATE_SECONDS = 60;
+
 export const reviewsServerApi = {
   getReviews: async (
     locationId: number,
@@ -12,6 +14,7 @@ export const reviewsServerApi = {
   ): Promise<ReviewsResult> => {
     const response = await getServer<unknown>(
       REVIEWS_API.reviews(locationId, page),
+      { revalidate: REVIEWS_REVALIDATE_SECONDS },
     );
     const validated = parseDto(ReviewsResponseDtoSchema, response);
     return mapReviewsResponseDto(validated);

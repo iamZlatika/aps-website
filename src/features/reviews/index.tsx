@@ -8,12 +8,10 @@ const ReviewsPage = async () => {
   const allReviews = await Promise.all(
     locations.map(async (location) => ({
       locationId: location.id,
-      reviews: (await reviewsServerApi.getReviews(location.id)).reviews,
+      ...(await reviewsServerApi.getReviews(location.id)),
     })),
   );
-  const reviewsJsonLd = buildReviewsJsonLd(
-    allReviews.flatMap((entry) => entry.reviews),
-  );
+  const reviewsJsonLd = buildReviewsJsonLd(allReviews);
 
   return (
     <section

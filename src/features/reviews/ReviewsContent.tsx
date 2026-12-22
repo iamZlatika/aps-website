@@ -8,14 +8,13 @@ import { ReviewBranchNote } from "@/features/reviews/ReviewBranchNote";
 import { ReviewBranchTabs } from "@/features/reviews/ReviewBranchTabs";
 import { ReviewCard } from "@/features/reviews/ReviewCard";
 import { ReviewsAside } from "@/features/reviews/ReviewsAside";
-import { type Review } from "@/features/reviews/types";
+import { type ReviewsResult } from "@/features/reviews/types";
 import { useLocalize } from "@/shared/hooks/useLocalize";
 
 const REVIEWS_WALL_PANEL_ID = "reviews-wall-panel";
 
-type LocationReviews = {
+type LocationReviews = ReviewsResult & {
   locationId: number;
-  reviews: Review[];
 };
 
 interface ReviewsContentProps {
@@ -38,11 +37,12 @@ export const ReviewsContent = ({
   const activeLocation =
     locations.find((location) => location.id === activeLocationId) ??
     locations[0];
-  const activeReviews =
-    allReviews.find((entry) => entry.locationId === activeLocation.id)
-      ?.reviews ?? [];
+  const activeEntry = allReviews.find(
+    (entry) => entry.locationId === activeLocation.id,
+  );
+  const activeReviews = activeEntry?.reviews ?? [];
   const reviewCounts = new Map(
-    allReviews.map((entry) => [entry.locationId, entry.reviews.length]),
+    allReviews.map((entry) => [entry.locationId, entry.summary.count]),
   );
   const activeAddress = localize(
     activeLocation.addressRu,
@@ -51,7 +51,12 @@ export const ReviewsContent = ({
 
   return (
     <div className="ws-rv3">
-      <ReviewsAside activeLocation={activeLocation} reviews={activeReviews} />
+      {activeEntry && (
+        <ReviewsAside
+          activeLocation={activeLocation}
+          summary={activeEntry.summary}
+        />
+      )}
       <div className="min-w-0">
         <ReviewBranchTabs
           locations={locations}

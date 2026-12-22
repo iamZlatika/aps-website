@@ -1,23 +1,20 @@
-import { type Review } from "@/features/reviews/types";
+import type { Review, ReviewsSummary } from "@/features/reviews/types";
 
 const SITE_NAME = "APS Service";
+const MAX_REVIEW_NODES = 20;
 
-export function buildReviewsJsonLd(reviews: Review[]) {
-  if (reviews.length === 0) return null;
+export type JsonLdLocationReviews = {
+  reviews: Review[];
+  summary: ReviewsSummary;
+};
 
-  const ratingValue =
-    reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "ElectronicsStore",
-    name: SITE_NAME,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: ratingValue.toFixed(1),
-      reviewCount: reviews.length,
-    },
-    review: reviews.slice(0, 20).map((review) => ({
+export function buildReviewsJsonLd(entries: JsonLdLocationReviews[]) {
+  const totalCount = entries.reduce((sum, e) => sum + e.summary.count, 0);
+  const reviewNodes = entries
+    .flatMap((entry) => entry.reviews)
+    .filter((review) => review.authorBadge !== "visitor")
+    .slice(0, MAX_REVIEW_NODES)
+    .map((review) => ({
       "@type": "Review",
       author: { "@type": "Person", name: review.authorName },
       reviewRating: {
@@ -25,6 +22,27 @@ export function buildReviewsJsonLd(reviews: Review[]) {
         ratingValue: review.rating,
       },
       ...(review.text ? { reviewBody: review.text } : {}),
-    })),
+    }));
+
+  if (totalCount === 0 && reviewNodes.length === 0) return null;
+
+  const ratingValue =
+    entries.reduce((sum, e) => sum + e.summary.average * e.summary.count, 0) /
+    (totalCount || 1);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ElectronicsStore",
+    name: SITE_NAME,
+    ...(totalCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: ratingValue.toFixed(1),
+            reviewCount: totalCount,
+          },
+        }
+      : {}),
+    ...(reviewNodes.length > 0 ? { review: reviewNodes } : {}),
   };
 }
