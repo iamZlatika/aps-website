@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import { getAvatarColor } from "@/features/reviews/lib/service";
+import { ReviewReplyBlock } from "@/features/reviews/ReviewReplyBlock";
 import { type Review } from "@/features/reviews/types";
 import { getInitial } from "@/shared/lib/format";
 import { formatDate } from "@/shared/lib/utils";
@@ -14,7 +15,6 @@ export const ReviewCard = ({ review }: ReviewCardProps) => {
   const color = getAvatarColor(review.authorName);
   const initial = getInitial(review.authorName);
   const date = formatDate(review.publishedAt);
-  const replyDate = review.reply ? formatDate(review.reply.repliedAt) : null;
   const deviceLine = review.device
     ? [
         [review.device.manufacturer, review.device.deviceModel]
@@ -71,19 +71,7 @@ export const ReviewCard = ({ review }: ReviewCardProps) => {
       {deviceLine && (
         <p className="mt-3 text-[12.5px] text-ws-ink-mute">{deviceLine}</p>
       )}
-      {review.reply && (
-        <div className="mt-4 rounded-xl border border-ws-line-soft bg-[rgba(255,255,255,0.03)] p-4">
-          <div className="mb-1.5 flex items-center justify-between gap-3 text-[11px] uppercase tracking-[0.05em] text-ws-ink-mute">
-            <span className="font-semibold text-ws-ember">
-              {t("reviews.replySignature")}
-            </span>
-            {replyDate && <span>{replyDate}</span>}
-          </div>
-          <p className="whitespace-pre-line break-words text-[13.5px] leading-[1.6] text-ws-ink-soft">
-            {review.reply.text}
-          </p>
-        </div>
-      )}
+      {review.reply && <ReviewReplyBlock reply={review.reply} />}
     </article>
   );
 };
