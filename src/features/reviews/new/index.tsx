@@ -231,7 +231,7 @@ const ReviewsNewPage = ({
               className={linkClass}
               onClick={() => setView("street")}
             >
-              {t("lookup.aboutService")}
+              {t("cabinet.aboutService")}
             </button>
           </div>
         );
