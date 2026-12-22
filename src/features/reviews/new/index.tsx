@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
 import { useCustomerAuth } from "@/features/auth/hooks/useCustomerAuth";
 import { type OrderListItem } from "@/features/orders/types";
@@ -26,6 +26,7 @@ import {
   type ThanksKind,
 } from "@/features/reviews/new/ReviewThanks";
 import { type ReviewOrder } from "@/features/reviews/new/types";
+import { useIsHydrated } from "@/shared/hooks/useIsHydrated";
 import { WebsiteLoader } from "@/widgets/site-shell/Loader";
 
 type Chosen = {
@@ -38,8 +39,6 @@ type ActiveChoice = NonNullable<Chosen>;
 
 const linkClass =
   "text-left text-[13.5px] text-ws-ink-soft underline underline-offset-2 hover:text-ws-ink";
-
-const subscribeNoop = () => () => {};
 
 const joinDevice = (parts: string[]) => parts.filter(Boolean).join(" ");
 
@@ -93,11 +92,7 @@ const ReviewsNewPage = ({
   const activeChoice =
     chosen ?? (preselected ? toCabinetChoice(preselected) : null);
 
-  const isHydrated = useSyncExternalStore(
-    subscribeNoop,
-    () => true,
-    () => false,
-  );
+  const isHydrated = useIsHydrated();
   const awaitingDeepLink =
     !orderToken &&
     preselectedOrderId !== null &&
