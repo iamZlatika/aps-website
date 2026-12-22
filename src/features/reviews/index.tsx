@@ -1,16 +1,54 @@
+import { redirect } from "next/navigation";
+
 import { locationsServerApi } from "@/features/locations/api/server";
 import { reviewsServerApi } from "@/features/reviews/api/server";
 import { buildReviewsJsonLd } from "@/features/reviews/lib/jsonLd";
+import {
+  buildReviewsHref,
+  parsePositiveInt,
+} from "@/features/reviews/lib/reviewsHref";
 import { ReviewsContent } from "@/features/reviews/ReviewsContent";
 
-const ReviewsPage = async () => {
+export type ReviewsSearchParams = {
+  branch?: string;
+  page?: string;
+};
+
+interface ReviewsPageProps {
+  searchParams: Promise<ReviewsSearchParams>;
+}
+
+const ReviewsPage = async ({ searchParams }: ReviewsPageProps) => {
+  const params = await searchParams;
   const locations = await locationsServerApi.getLocationsInfo();
+  const requestedBranchId = parsePositiveInt(params.branch);
+  const activeLocation =
+    locations.find((location) => location.id === requestedBranchId) ??
+    locations[0];
+  const requestedPage = parsePositiveInt(params.page) ?? 1;
+
   const allReviews = await Promise.all(
     locations.map(async (location) => ({
       locationId: location.id,
-      ...(await reviewsServerApi.getReviews(location.id)),
+      ...(await reviewsServerApi.getReviews(
+        location.id,
+        location.id === activeLocation.id ? requestedPage : 1,
+      )),
     })),
   );
+
+  const activeEntry = allReviews.find(
+    (entry) => entry.locationId === activeLocation?.id,
+  );
+  if (activeEntry && requestedPage > activeEntry.pagination.lastPage) {
+    redirect(
+      buildReviewsHref(
+        activeLocation.id,
+        Math.max(activeEntry.pagination.lastPage, 1),
+      ),
+    );
+  }
+
   const reviewsJsonLd = buildReviewsJsonLd(allReviews);
 
   return (
@@ -25,7 +63,11 @@ const ReviewsPage = async () => {
             dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewsJsonLd) }}
           />
         )}
-        <ReviewsContent locations={locations} allReviews={allReviews} />
+        <ReviewsContent
+          locations={locations}
+          allReviews={allReviews}
+          activeLocationId={activeLocation?.id ?? 0}
+        />
       </div>
     </section>
   );

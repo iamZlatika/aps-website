@@ -76,8 +76,13 @@ describe("mapReviewsResponseDto", () => {
       count: 37,
       distribution: { "1": 1, "2": 0, "3": 2, "4": 5, "5": 29 },
     };
-    const result = mapReviewsResponseDto({ data: [baseDto], summary });
+    const result = mapReviewsResponseDto({
+      data: [baseDto],
+      meta: { current_page: 1, last_page: 4 },
+      summary,
+    });
     expect(result.reviews).toHaveLength(1);
+    expect(result.pagination).toEqual({ page: 1, lastPage: 4 });
     expect(result.summary).toEqual({
       average: 4.8,
       count: 37,
@@ -88,6 +93,7 @@ describe("mapReviewsResponseDto", () => {
   it("keeps summary independent of the visitor reviews in data", () => {
     const result = mapReviewsResponseDto({
       data: [baseDto, { ...baseDto, id: 43, author_badge: "visitor" }],
+      meta: { current_page: 1, last_page: 1 },
       summary: {
         average: 5,
         count: 1,

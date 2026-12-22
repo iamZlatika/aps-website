@@ -10,9 +10,13 @@ export type JsonLdLocationReviews = {
 
 export function buildReviewsJsonLd(entries: JsonLdLocationReviews[]) {
   const totalCount = entries.reduce((sum, e) => sum + e.summary.count, 0);
+  const perBranchLimit = Math.ceil(MAX_REVIEW_NODES / (entries.length || 1));
   const reviewNodes = entries
-    .flatMap((entry) => entry.reviews)
-    .filter((review) => review.authorBadge !== "visitor")
+    .flatMap((entry) =>
+      entry.reviews
+        .filter((review) => review.authorBadge !== "visitor")
+        .slice(0, perBranchLimit),
+    )
     .slice(0, MAX_REVIEW_NODES)
     .map((review) => ({
       "@type": "Review",

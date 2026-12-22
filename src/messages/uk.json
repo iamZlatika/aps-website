@@ -243,7 +243,11 @@
     "firstText": "Для відділення на {address} ще немає відгуків. Розкажіть, як усе пройшло, — ваша думка допоможе іншим обрати майстра.",
     "googleTitle": "Також у Google",
     "googleView": "Дивитися відгуки",
-    "googleWrite": "Залишити відгук у Google"
+    "googleWrite": "Залишити відгук у Google",
+    "paginationLabel": "Сторінки відгуків",
+    "prevPage": "Попередня",
+    "nextPage": "Наступна",
+    "pageOf": "Сторінка {page} з {total}"
   },
   "works": {
     "eyebrow": "Наші роботи",

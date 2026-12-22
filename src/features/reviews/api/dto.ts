@@ -43,8 +43,14 @@ export const ReviewsSummaryDtoSchema = z.object({
 });
 export type ReviewsSummaryDto = z.infer<typeof ReviewsSummaryDtoSchema>;
 
+export const ReviewsMetaDtoSchema = z.object({
+  current_page: z.number().int(),
+  last_page: z.number().int(),
+});
+
 export const ReviewsResponseDtoSchema = z.object({
   data: z.array(ReviewDtoSchema),
+  meta: ReviewsMetaDtoSchema,
   summary: ReviewsSummaryDtoSchema,
 });
 export type ReviewsResponseDto = z.infer<typeof ReviewsResponseDtoSchema>;

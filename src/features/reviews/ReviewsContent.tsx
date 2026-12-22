@@ -1,17 +1,13 @@
-"use client";
-
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 
 import { type Location } from "@/entities/location/types";
 import { ReviewBranchNote } from "@/features/reviews/ReviewBranchNote";
 import { ReviewBranchTabs } from "@/features/reviews/ReviewBranchTabs";
 import { ReviewCard } from "@/features/reviews/ReviewCard";
 import { ReviewsAside } from "@/features/reviews/ReviewsAside";
+import { ReviewsPagination } from "@/features/reviews/ReviewsPagination";
 import { type ReviewsResult } from "@/features/reviews/types";
 import { useLocalize } from "@/shared/hooks/useLocalize";
-
-const REVIEWS_WALL_PANEL_ID = "reviews-wall-panel";
 
 type LocationReviews = ReviewsResult & {
   locationId: number;
@@ -20,15 +16,16 @@ type LocationReviews = ReviewsResult & {
 interface ReviewsContentProps {
   locations: Location[];
   allReviews: LocationReviews[];
+  activeLocationId: number;
 }
 
 export const ReviewsContent = ({
   locations,
   allReviews,
+  activeLocationId,
 }: ReviewsContentProps) => {
   const t = useTranslations();
   const localize = useLocalize();
-  const [activeLocationId, setActiveLocationId] = useState(locations[0]?.id);
 
   if (locations.length === 0) {
     return null;
@@ -62,17 +59,9 @@ export const ReviewsContent = ({
           locations={locations}
           reviewCounts={reviewCounts}
           activeLocationId={activeLocation.id}
-          panelId={REVIEWS_WALL_PANEL_ID}
-          onSelect={setActiveLocationId}
         />
         <ReviewBranchNote address={activeAddress} />
-        <div
-          id={REVIEWS_WALL_PANEL_ID}
-          role="tabpanel"
-          aria-labelledby={`review-tab-${activeLocation.id}`}
-          tabIndex={0}
-          className="ws-rv3-wall"
-        >
+        <div className="ws-rv3-wall">
           {activeReviews.length > 0 ? (
             activeReviews.map((review) => (
               <ReviewCard key={review.id} review={review} />
@@ -81,6 +70,12 @@ export const ReviewsContent = ({
             <p className="text-ws-sm text-ws-ink-mute">{t("reviews.empty")}</p>
           )}
         </div>
+        {activeEntry && (
+          <ReviewsPagination
+            locationId={activeLocation.id}
+            pagination={activeEntry.pagination}
+          />
+        )}
       </div>
     </div>
   );

@@ -79,6 +79,41 @@ describe("buildReviewsJsonLd", () => {
     expect(result).toBeNull();
   });
 
+  it("keeps a node without aggregateRating when reviews exist but count is 0", () => {
+    const result = buildReviewsJsonLd([
+      {
+        reviews: [makeReview({ authorBadge: "customer" })],
+        summary: makeSummary({ average: 0, count: 0 }),
+      },
+    ]);
+
+    expect(result).not.toBeNull();
+    expect(result?.aggregateRating).toBeUndefined();
+    expect(result?.review).toHaveLength(1);
+  });
+
+  it("takes a share of review nodes from every branch", () => {
+    const many = (start: number, name: string) =>
+      Array.from({ length: 30 }, (_, i) =>
+        makeReview({ id: start + i, authorName: name }),
+      );
+    const result = buildReviewsJsonLd([
+      {
+        reviews: many(0, "first"),
+        summary: makeSummary({ average: 5, count: 30 }),
+      },
+      {
+        reviews: many(100, "second"),
+        summary: makeSummary({ average: 5, count: 30 }),
+      },
+    ]);
+
+    expect(result?.review).toHaveLength(20);
+    const bodies = result?.review?.map((r) => r.author.name);
+    expect(bodies?.filter((n) => n === "first")).toHaveLength(10);
+    expect(bodies?.filter((n) => n === "second")).toHaveLength(10);
+  });
+
   it("returns null when there are no reviews", () => {
     expect(
       buildReviewsJsonLd([{ reviews: [], summary: makeSummary() }]),

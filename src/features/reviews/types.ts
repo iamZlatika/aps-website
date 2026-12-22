@@ -29,7 +29,13 @@ export type ReviewsSummary = {
   distribution: Record<1 | 2 | 3 | 4 | 5, number>;
 };
 
+export type ReviewsPagination = {
+  page: number;
+  lastPage: number;
+};
+
 export type ReviewsResult = {
   reviews: Review[];
+  pagination: ReviewsPagination;
   summary: ReviewsSummary;
 };
